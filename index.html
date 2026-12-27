@@ -42,6 +42,7 @@ td:first-child,th:first-child{text-align:right}
 .tag{font-size:.8rem;display:block;min-height:1.3em;color:var(--mut)}
 .bad-t{color:var(--bad);font-weight:700}
 [hidden]{display:none!important}
+tfoot .total td{font-weight:700;font-size:17px;color:var(--ac);border-top:2px solid var(--ac)}
 </style>
 <style>
 /* سبورة ليلية: كحلي عميق، ذهبي للإنجاز، فيروزي للأرقام */
@@ -145,7 +146,7 @@ footer{text-align:center;margin-top:24px}
     <button id="clear" type="button">مسح درجات هذا الصف</button>
   </div>
   <div class="card"><div class="stats" id="stats" aria-live="polite"></div><div id="notes"></div></div>
-  <div class="card scroll"><table><thead><tr><th>المادة</th><th>الوزن</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>متوسط الدرجة</th></tr></thead><tbody id="subs"></tbody></table></div>
+  <div class="card scroll"><table><thead><tr><th>المادة</th><th>الوزن</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>متوسط الدرجة</th></tr></thead><tbody id="subs"></tbody><tfoot id="subsTotal"></tfoot></table></div>
   <div class="card">
     <h2>حسم الغياب</h2>
     <div class="row">
@@ -351,6 +352,16 @@ function buildSubjects(){
 }
 function stat(label,value,sub){const d=el("div",null,"stat");d.append(el("span",label),el("b",value),el("span",sub||"","mut"));return d}
 
+/* مجموع المواد مثل كشف الدرجات */
+function totals(){
+  const foot=$("subsTotal");foot.textContent="";
+  const w=PLANS[S.plan][1],m=S.marks[S.plan]||{},ids=Object.keys(w),all=ids.reduce((a,id)=>a+w[id],0);
+  const col=pick=>{let got=0,max=0;for(const id of ids){const v=pick([0,1].map(i=>mark(m[id]&&m[id][i],id,S.mode)));if(v===null)continue;got+=v*w[id]/100;max+=w[id]}
+    return max?fmt(got).replace(/\.00$/,"")+(max<all?" من "+max:""):"—"};
+  const tr=el("tr",null,"total");
+  tr.append(el("td","المجموع"),el("td",all),el("td",col(v=>v[0])),el("td",col(v=>v[1])),el("td",col(v=>{const h=v.filter(x=>x!==null);return h.length?h.reduce((a,b)=>a+b,0)/h.length:null})));
+  foot.append(tr);
+}
 function update(){
   const r=calc(S.plan),m=S.marks[S.plan]||{};
   for(const id in PLANS[S.plan][1]){
@@ -360,6 +371,7 @@ function update(){
     if(c){c.textContent=h.length?fmt(h.reduce((a,b)=>a+b,0)/h.length):"—";c.classList.toggle("bad-t",r.fails.includes(id))}
   }
   const ten=S.plan==="g10",pc=x=>x===null?"—":fmt(x)+"%",state=r.ab.cut?"بعد حسم "+r.ab.cut+"%":r.full?"مكتملة":"مؤقتة";
+  totals();
   $("stats").replaceChildren(
     ...r.sem.map((x,i)=>stat("نسبة الفصل "+(i?"الثاني":"الأول"),pc(x.pct),x.n+" من "+r.total+" مادة")),
     ...(ten?[]:[stat("معدل GPA",fmt(r.gpa),"من 4")]),
