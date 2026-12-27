@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="حاسبة GPA للثانوية في الكويت: علمي وأدبي ومسارات. إعداد المهندس / ناصر الفضلي.">
+<meta name="description" content="حاسبة GPA للثانوية في الكويت: علمي وأدبي ومسارات. عمل وإعداد المهندس / ناصر الفضلي.">
 <meta property="og:title" content="حاسبة GPA للثانوية – الكويت">
-<meta property="og:description" content="حاسبة GPA للثانوية في الكويت: علمي وأدبي ومسارات. إعداد المهندس / ناصر الفضلي.">
+<meta property="og:description" content="حاسبة GPA للثانوية في الكويت: علمي وأدبي ومسارات. عمل وإعداد المهندس / ناصر الفضلي.">
 <title>حاسبة GPA للثانوية – الكويت</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap">
 <style>
@@ -74,7 +74,8 @@ tbody tr:hover{background:rgba(122,184,255,.07)}
 .ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .ring b{font:700 2.6rem "El Messiri",serif;font-variant-numeric:tabular-nums}
 #overlay{position:fixed;inset:0;z-index:20;background:rgba(3,8,22,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
-#overlay img{max-height:75vh;max-width:100%;border-radius:14px}
+#overlay .cardname{width:min(340px,100%);text-align:center}#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+#overlay img{max-height:64vh;max-width:100%;border-radius:14px}
 footer{text-align:center;margin-top:24px}
 @media (max-width:600px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.links{justify-content:center}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -104,7 +105,7 @@ footer{text-align:center;margin-top:24px}
 <header class="hero">
   <div>
     <h1>حاسبة GPA للمرحلة الثانوية</h1>
-    <div class="brand"><span>إعداد وتصميم</span><b>المهندس / ناصر الفضلي</b></div>
+    <div class="brand"><span>عمل وإعداد</span><b>المهندس / ناصر الفضلي</b></div>
     <div class="links">
       <a href="https://www.instagram.com/nassersec/" target="_blank" rel="noopener" class="iglink"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igG1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#igG1)"/><rect x="4.6" y="4.6" width="14.8" height="14.8" rx="4.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.4" cy="7.6" r="1.15" fill="#fff"/></svg>انستقرام <span dir="ltr">@nassersec</span></a>
       <button type="button" class="tool" id="sound"></button>
@@ -252,11 +253,12 @@ footer{text-align:center;margin-top:24px}
 </section>
 <footer class="card">
   <p class="privacy">🔒 أسماء الطلبة ودرجاتهم تنحفظ على جهازك فقط، ولا يتم جمع أو إرسال أي معلومات تخص الطلبة.</p>
-  <p>إذا أفادتك الحاسبة لا تنسَ صاحبها من دعوة طيبة 🤲<br><b style="color:var(--gold)">المهندس / ناصر الفضلي</b></p>
+  <p>إذا أفادتك الحاسبة لا تنسَ صاحبها من دعوة طيبة 🤲<br><span class="mut">عمل وإعداد</span><br><b style="color:var(--gold)">المهندس / ناصر الفضلي</b></p>
   <div class="links" style="justify-content:center"><a href="https://www.instagram.com/nassersec/" target="_blank" rel="noopener" class="iglink"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igG2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#igG2)"/><rect x="4.6" y="4.6" width="14.8" height="14.8" rx="4.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.4" cy="7.6" r="1.15" fill="#fff"/></svg>انستقرام <span dir="ltr">@nassersec</span></a></div>
 </footer>
 </main>
 <div id="overlay" hidden role="dialog" aria-label="بطاقة النتيجة">
+  <label class="cardname">اسم الطالب / الطالبة<input id="cardName" placeholder="اكتب الاسم ويطلع على البطاقة" autocomplete="off"></label>
   <img id="cardImg" alt="بطاقة نتيجتك">
   <div class="mut">اضغط مطولاً على الصورة أو بالزر الأيمن لحفظها</div>
   <button type="button" id="close">إغلاق</button>
@@ -664,6 +666,50 @@ function confetti(){
   for(let i=0;i<140;i++)burst.push({x:W/2,y:H*.3,vx:(Math.random()-.5)*13,vy:-Math.random()*9-1,life:80+Math.random()*60,c:["#ffcb57","#4fe0d0","#7ab8ff","#ff8fb1"][i%4]});
 }
 
+/* تهنئة الامتياز: صفقة وألعاب نارية */
+const excellent=(v,top)=>v!==null&&v!==undefined&&v>=(top===100?90:3.65)-1e-9;
+let partying=false;
+function clapping(){
+  if(!soundOn)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+    const noise=(at,len,freq,q,vol,type)=>{
+      const n=Math.ceil(ac.sampleRate*len),buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);
+      for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+      const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+      src.buffer=buf;f.type=type;f.frequency.value=freq;f.Q.value=q;g.gain.value=vol;
+      src.connect(f);f.connect(g);g.connect(ac.destination);src.start(ac.currentTime+at);
+    };
+    /* جمهور يصفق حوالي 3 ثواني */
+    for(let i=0;i<260;i++){const t=Math.random()*3;noise(t,.045,900+Math.random()*1400,1.1,.22*(1-t/3.6),"bandpass")}
+    /* دوي الألعاب النارية */
+    [.1,.7,1.25,1.9,2.5].forEach(t=>noise(t,.55,320,.7,.5,"lowpass"));
+  }catch(e){}
+}
+function fireworks(){
+  if(!motionOn)return;
+  const c=document.createElement("canvas");c.id="fx";c.setAttribute("aria-hidden","true");document.body.append(c);
+  const k=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,sp=[],t0=performance.now();
+  const colors=["#ffcb57","#4fe0d0","#7ab8ff","#ff8fb1","#b6ff7a","#ffffff"];
+  let shot=0,last=t0;
+  const boom=()=>{const x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.4),col=colors[shot%colors.length];
+    for(let i=0;i<80;i++){const a=Math.PI*2*i/80,v=2+Math.random()*4;sp.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,col})}};
+  const frame=now=>{
+    const dt=Math.min(3,(now-last)/16.7);last=now;
+    if(shot<8&&now-t0>shot*380){boom();shot++}
+    k.clearRect(0,0,W,H);
+    for(const p of sp){if(p.life<=0)continue;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.05*dt;p.vx*=.985;p.life-=.012*dt;
+      k.globalAlpha=Math.max(0,p.life);k.fillStyle=p.col;k.beginPath();k.arc(p.x,p.y,2.6,0,7);k.fill()}
+    if(now-t0<4500)requestAnimationFrame(frame);else c.remove();
+  };
+  requestAnimationFrame(frame);
+  setTimeout(()=>c.remove(),6000);
+}
+function celebrate(){
+  if(partying)return;partying=true;setTimeout(()=>partying=false,4500);
+  play("win");clapping();fireworks();
+}
+
 /* الحلقة: معدل التبويب المفتوح */
 let shown=0,anim=0,party=false;
 function current(){
@@ -677,11 +723,11 @@ function hero(){
   cancelAnimationFrame(anim);
   const step=t=>{const k=motionOn?Math.min(1,(t-t0)/600):1;shown=from+(to-from)*k;$("ringNum").textContent=shown.toFixed(2);if(k<1)anim=requestAnimationFrame(step)};
   step(t0);
-  const win=c.full&&to>=top*.875;if(win&&!party){play("win");confetti()}party=win;
+  const win=c.full&&excellent(to,top);if(win&&!party)celebrate();party=win;
 }
 
 /* بطاقة النتيجة */
-async function card(){
+async function card(redraw){
   try{await document.fonts.load('700 60px "El Messiri"')}catch(e){}
   const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
   const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#0a1633");g.addColorStop(1,"#12386a");x.fillStyle=g;x.fillRect(0,0,1080,1350);
@@ -692,19 +738,24 @@ async function card(){
   const r=current();let title,lines;
   if(S.tab==="tracks"){title="نظام المسارات";const a=trSum(tr().sem.flat());lines=["الوحدات المحتسبة: "+a.u]}
   else{const y=calc(S.plan);title="الصف "+PLANS[S.plan][0];lines=["نسبة السنة: "+(y.final===null?"—":fmt(y.final)+"%")+(y.full?"":" (مؤقتة)")]}
-  say(kid().name.trim()||"بطاقة نتيجتي",170,70,"#eef3ff");say(title,260,48,"#a7b5d6");
+  const who=kid().name.trim();say("بطاقة الطالب",118,36,"#a7b5d6");say(who||"—",195,70,"#eef3ff");say(title,265,48,"#a7b5d6");
+  const top100=r.max||4,star=excellent(r.g,top100);
   x.lineWidth=38;x.lineCap="round";x.strokeStyle="rgba(255,255,255,.12)";x.beginPath();x.arc(540,590,235,0,Math.PI*2);x.stroke();
   const top=r.max||4;x.strokeStyle=(r.g||0)>=top*.875?"#ffcb57":"#4fe0d0";if(r.g){x.beginPath();x.arc(540,590,235,-Math.PI/2,-Math.PI/2+Math.PI*2*r.g/top);x.stroke()}
   say(fmt(r.g),625,140,"#fff");say(r.max?r.cap:"GPA من 4",700,38,"#a7b5d6");
   lines.forEach((t,i)=>say(t,940+i*70,52,"#4fe0d0"));
-  say("المهندس / ناصر الفضلي",1130,58,"#ffcb57");say("انستقرام: nassersec@",1188,34,"#eef3ff");say("حساب تقديري غير رسمي",1280,26,"#a7b5d6");
-  $("cardImg").src=c.toDataURL("image/png");$("overlay").hidden=false;$("close").focus();play("win");
+  if(star)say("🎉 مبروك الامتياز 👏",1012,56,"#ffcb57");
+  say("عمل وإعداد",1074,30,"#a7b5d6");say("المهندس / ناصر الفضلي",1130,58,"#ffcb57");say("انستقرام: nassersec@",1188,34,"#eef3ff");say("حساب تقديري غير رسمي",1280,26,"#a7b5d6");
+  $("cardImg").src=c.toDataURL("image/png");if(redraw===true)return;
+  $("cardName").value=kid().name;$("overlay").hidden=false;$("close").focus();
+  if(star)celebrate();else play("win");
 }
 
 function labels(){$("sound").textContent=soundOn?"🔊 الصوت شغال":"🔇 الصوت مطفي";$("motion").textContent=motionOn?"✨ الحركة شغالة":"⏸ الحركة موقفة"}
 $("sound").addEventListener("click",()=>{soundOn=!soundOn;keep("kw-sound",soundOn);labels();play("tab")});
 $("motion").addEventListener("click",()=>{motionOn=!motionOn;keep("kw-motion",motionOn);labels();run();draw(0)});
-$("shot").addEventListener("click",card);
+$("shot").addEventListener("click",()=>card());
+$("cardName").addEventListener("input",()=>{const k=$("kidName");k.value=$("cardName").value;k.dispatchEvent(new Event("input",{bubbles:true}));card(true)});
 $("close").addEventListener("click",()=>$("overlay").hidden=true);
 addEventListener("keydown",e=>{if(e.key==="Escape")$("overlay").hidden=true});
 document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(b&&!["sound","shot"].includes(b.id))play(b.closest("#tabs")?"tab":"tap");setTimeout(hero)});
@@ -812,7 +863,7 @@ function report(){
     const r=calc(S.plan);
     add("p","نسبة السنة: "+pct(r.final)+(r.full?"":" (مؤقتة)")+(S.plan==="g10"?"":" · GPA: "+fmt(r.gpa)+" من 4")+(r.ab.cut?" · خصم الغياب: "+r.ab.cut+"%":""));
   }
-  add("p","إعداد المهندس / ناصر الفضلي · انستقرام @nassersec · حساب تقديري غير رسمي","mut");
+  add("p","عمل وإعداد المهندس / ناصر الفضلي · انستقرام @nassersec · حساب تقديري غير رسمي","mut");
   btn("طباعة أو حفظ PDF",()=>print());
   add("p","إذا ما اشتغل زر الطباعة في متصفحك، صوّر الشاشة.","mut");
 }
