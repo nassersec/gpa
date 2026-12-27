@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="حاسبة GPA للثانوية في الكويت: علمي وأدبي ومسارات. إعداد المهندس / ناصر الفضلي.">
+<meta property="og:title" content="حاسبة GPA للثانوية – الكويت">
+<meta property="og:description" content="حاسبة GPA للثانوية في الكويت: علمي وأدبي ومسارات. إعداد المهندس / ناصر الفضلي.">
+<title>حاسبة GPA للثانوية – الكويت</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#17202e;--mut:#5d6879;--line:#dde3ec;--ac:#0b6e69;--acs:#e2f3f1;--bad:#b3261e;--field:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#10151d;--card:#19212c;--ink:#e8edf4;--mut:#9aa6b8;--line:#2c3747;--ac:#4cc3ba;--acs:#16322f;--bad:#ff8a80;--field:#121924}}
+:root[data-theme=dark]{--bg:#10151d;--card:#19212c;--ink:#e8edf4;--mut:#9aa6b8;--line:#2c3747;--ac:#4cc3ba;--acs:#16322f;--bad:#ff8a80;--field:#121924}
+:root[data-theme=light]{--bg:#f4f6fa;--card:#fff;--ink:#17202e;--mut:#5d6879;--line:#dde3ec;--ac:#0b6e69;--acs:#e2f3f1;--bad:#b3261e;--field:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "SF Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 14px 60px}
+h1{font-size:1.6rem;margin:0}h2{font-size:1.1rem;margin:0 0 10px}
+.mut{color:var(--mut);font-size:.87rem}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+button,select,input{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button{cursor:pointer}
+button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--card);font-weight:700}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;gap:3px;font-size:.87rem;color:var(--mut)}
+label input,label select{color:var(--ink)}
+input.num{width:100%;max-width:92px;text-align:center;padding:5px}
+input.bad{border-color:var(--bad);color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.stat{background:var(--acs);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:1.7rem;font-variant-numeric:tabular-nums;color:var(--ac)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:center;white-space:nowrap}
+th{font-size:.82rem;color:var(--mut)}
+td:first-child,th:first-child{text-align:right}
+.parts{display:flex;gap:4px;justify-content:center}
+.parts label{align-items:center;font-size:.7rem}.parts input{width:46px}
+.tag{font-size:.8rem;display:block;min-height:1.3em;color:var(--mut)}
+.bad-t{color:var(--bad);font-weight:700}
+[hidden]{display:none!important}
+</style>
+<style>
+/* سبورة ليلية: كحلي عميق، ذهبي للإنجاز، فيروزي للأرقام */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#081126;--card:rgba(18,32,66,.82);--ink:#eef3ff;--mut:#a7b5d6;--line:rgba(140,170,240,.22);--ac:#4fe0d0;--acs:rgba(79,224,208,.11);--gold:#ffcb57;--bad:#ff8f8f;--field:#0d1a3a}
+body{font-family:Tajawal,"SF Arabic","Geeza Pro",Tahoma,sans-serif;background:var(--bg);min-height:100vh}
+h1,h2,.stat b,.brand b{font-family:"El Messiri",Tajawal,"Geeza Pro",serif}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+main{padding-top:14px}
+.card{backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,.28);animation:rise .5s ease both}
+@keyframes rise{from{transform:translateY(14px)}to{transform:none}}
+button{transition:transform .15s,box-shadow .15s,border-color .15s}
+button:hover{border-color:var(--ac);transform:translateY(-1px)}button:active{transform:scale(.96)}
+button[aria-pressed=true]{background:linear-gradient(120deg,var(--ac),#7ab8ff);color:#06122b;box-shadow:0 0 18px rgba(79,224,208,.45)}
+input:focus,select:focus{box-shadow:0 0 0 3px rgba(79,224,208,.25)}
+nav{position:sticky;top:0;z-index:5;background:rgba(8,17,38,.9);padding:8px;border-radius:14px}
+tbody tr:hover{background:rgba(122,184,255,.07)}
+.hero{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;margin-bottom:6px}
+.hero h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.35;text-wrap:balance}
+.brand{display:flex;flex-direction:column;margin:8px 0;color:var(--mut)}
+.brand b{font-size:clamp(1.3rem,3.6vw,1.9rem);color:var(--gold);text-shadow:0 0 22px rgba(255,203,87,.45)}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a,.tool{display:inline-flex;gap:7px;align-items:center;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px}
+.links a:hover{border-color:var(--gold)}
+.ring{position:relative;width:170px;height:170px}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12;stroke-linecap:round}
+#ringArc{stroke:var(--ac);stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .4s;filter:drop-shadow(0 0 6px currentColor)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.ring b{font:700 2.6rem "El Messiri",serif;font-variant-numeric:tabular-nums}
+#overlay{position:fixed;inset:0;z-index:20;background:rgba(3,8,22,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
+#overlay img{max-height:75vh;max-width:100%;border-radius:14px}
+footer{text-align:center;margin-top:24px}
+@media (max-width:600px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.links{justify-content:center}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.err{display:block;margin-top:4px;color:var(--bad);font-size:.8rem;font-weight:700;white-space:normal;line-height:1.4}
+#panel{position:fixed;inset:0;z-index:15;background:rgba(3,8,22,.92);overflow:auto;padding:16px}
+#panel[hidden]{display:none}
+#panelBox{max-width:760px;margin:0 auto;background:#111f42;border:1px solid var(--line);border-radius:16px;padding:18px}
+#panelBody table{width:100%;border-collapse:collapse}#panelBody td,#panelBody th{border-bottom:1px solid var(--line);padding:6px;text-align:start}
+#panelBody textarea{width:100%;min-height:110px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;direction:ltr}
+.scroll{overflow-x:auto}
+@media print{
+  body{background:#fff!important;color:#000!important;min-height:0}
+  body>*:not(#panel){display:none!important}
+  #panel{position:static;background:#fff;padding:0;overflow:visible}
+  #panelBox{background:#fff;border:0;max-width:none;color:#000}
+  #panelBox *{color:#000!important;border-color:#999!important;text-shadow:none!important}
+  #panelBox button{display:none}
+}
+#saved{position:fixed;bottom:16px;left:16px;z-index:12;background:var(--ac);color:#06122b;font-weight:700;border-radius:99px;padding:8px 16px;pointer-events:none}
+#saved[hidden],#noSave[hidden]{display:none}
+.privacy{margin:10px 0;padding:12px 16px;background:var(--gold);color:#1a1200;border-radius:12px;font-weight:700;text-align:center;box-shadow:0 0 18px rgba(255,203,87,.45)}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<header class="hero">
+  <div>
+    <h1>حاسبة GPA للمرحلة الثانوية</h1>
+    <div class="brand"><span>إعداد وتصميم</span><b>المهندس / ناصر الفضلي</b></div>
+    <div class="links">
+      <a href="https://www.instagram.com/nassersec/" target="_blank" rel="noopener">انستقرام <span dir="ltr">@nassersec</span></a>
+      <button type="button" class="tool" id="sound"></button>
+      <button type="button" class="tool" id="motion"></button>
+      <button type="button" class="tool" id="shot">بطاقة نتيجتي</button>
+    </div>
+  </div>
+  <div class="ring" role="img" aria-labelledby="ringNum ringCap">
+    <svg width="170" height="170" viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" stroke="rgba(140,170,240,.18)"/><circle id="ringArc" cx="85" cy="85" r="70"/></svg>
+    <div><b id="ringNum">0.00</b><span id="ringCap" class="mut">GPA من 4</span></div>
+  </div>
+</header>
+<div class="mut">وفق اللائحة التنظيمية الشاملة للتعليم 2026 (التعليم العام، الصفوف 10–12). أداة غير رسمية، والنتيجة المعتمدة هي ما يصدر من سجل الطالب. قواعد التعليم العام مطابقة للائحة المنشورة على رابط في موقع الوزارة، وقواعد المسارات من أخبار الوزارة وعرض مدرسة مسارات. لا تشمل التعليم الديني. (آخر مراجعة: 27-12-2026)</div>
+<div class="card" id="students">
+  <h2>الطلاب</h2>
+  <div class="row" id="kidList"></div>
+  <div class="row" style="margin-top:12px">
+    <label>اسم الطالب / الطالبة<input id="kidName" maxlength="30" autocomplete="off" placeholder="اكتب الاسم"></label>
+    <label>الصف<select id="kidClass"></select></label>
+    <button type="button" id="kidDel">حذف الطالب</button>
+  </div>
+  <div class="mut">لكل طالب درجاته الخاصة.</div>
+  <p class="privacy">🔒 أسماء الطلبة ودرجاتهم تنحفظ على جهازك فقط، ولا يتم جمع أو إرسال أي معلومات تخص الطلبة.</p>
+</div>
+<div class="row" id="tools" style="margin:12px 0">
+  <button type="button" data-tool="focus">🎯 وين أركز؟</button>
+  <button type="button" data-tool="family">👨‍👩‍👧‍👦 لوحة العائلة</button>
+  <button type="button" data-tool="report">🖨️ تقرير للطباعة</button>
+  <button type="button" data-tool="backup">💾 حفظ ونقل الدرجات</button>
+  <button type="button" data-tool="help">❓ شلون أستخدمها؟</button>
+</div>
+<p id="noSave" class="card bad-t" role="alert" hidden>⚠️ متصفحك ما يقدر يحفظ البيانات (ممكن تكون في التصفح الخاص). درجاتك راح تروح إذا سكرت الصفحة، فانسخ الرمز من «حفظ ونقل الدرجات».</p>
+<div id="saved" role="status" hidden>✓ تم الحفظ</div>
+<nav id="tabs"></nav>
+
+<section id="t-year">
+  <div class="card row">
+    <label>الصف والتخصص<select id="plan"></select></label>
+    <label>طريقة الإدخال<select id="mode"><option value="total">درجة الفصل من 100</option><option value="parts">تفصيل الأعمال والاختبارات</option></select></label>
+    <button id="clear" type="button">مسح درجات هذا الصف</button>
+  </div>
+  <div class="card"><div class="stats" id="stats" aria-live="polite"></div><div id="notes"></div></div>
+  <div class="card scroll"><table><thead><tr><th>المادة</th><th>الوزن</th><th>الفصل الأول</th><th>الفصل الثاني</th><th>متوسط الدرجة</th></tr></thead><tbody id="subs"></tbody></table></div>
+  <div class="card">
+    <h2>حسم الغياب</h2>
+    <div class="row">
+      <label>أيام الغياب بدون عذر<input class="num" id="abU" inputmode="numeric"></label>
+      <label>أيام الغياب بعذر مقبول<input class="num" id="abE" inputmode="numeric"></label>
+    </div>
+    <div class="mut">يُخصم من نسبة نهاية العام.</div>
+  </div>
+  <div class="card row"><button id="copy" type="button">نسخ ملخص النتيجة</button><span id="copied" class="mut" role="status"></span></div>
+  <textarea id="summary" hidden rows="8" style="width:100%"></textarea>
+</section>
+
+<section id="t-cum" hidden>
+  <div class="card">
+    <h2>المعدل التراكمي</h2>
+    <div class="mut">العاشر 10% + الحادي عشر 20% + الثاني عشر 70%. أدخل النسبة النهائية لكل صف، أو اسحبها من حاسبة السنة.</div>
+    <div class="row" id="cumIn"></div>
+  </div>
+  <div class="card"><div class="stats" id="cumOut" aria-live="polite"></div></div>
+</section>
+
+<section id="t-goal" hidden>
+  <div class="card">
+    <h2>كم أحتاج في الثاني عشر؟</h2>
+    <div class="row">
+      <label>المعدل التراكمي المستهدف<input class="num" id="gT" inputmode="decimal"></label>
+      <label>نسبة العاشر<input class="num" id="g10" inputmode="decimal"></label>
+      <label>نسبة الحادي عشر<input class="num" id="g11" inputmode="decimal"></label>
+    </div>
+    <p id="goalOut" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <h2>كم أحتاج في اختبار نهاية الفصل؟</h2>
+    <div class="row"><label>مجموع أعمالك مع الاختبار القصير (من 40)<input class="num" id="cw" inputmode="decimal"></label></div>
+    <div class="scroll"><table><thead><tr><th>التقدير المستهدف</th><th>الدرجة المطلوبة من 60</th></tr></thead><tbody id="need"></tbody></table></div>
+  </div>
+</section>
+
+<section id="t-tracks" hidden>
+  <div class="card">
+    <h2>نظام المسارات</h2>
+    <div class="mut">المعدل من 4 ومحسوب بالوحدات. سلم النقاط من العرض التعريفي لثانوية أميمة بنت ربيعة (مسارات)، وشروط التخرج مؤكدة من أخبار وزارة التربية. التربية البدنية والاختيار الحر ومشروع التخرج خارج المعدل.</div>
+    <div class="row">
+      <label>الفصل<select id="trSem"></select></label>
+      <label>طريقة الإدخال<select id="trMode"><option value="total">المجموع من 100</option><option value="parts">الأعمال والنهائي</option></select></label>
+    </div>
+  </div>
+  <div class="card"><div class="stats" id="trStats" aria-live="polite"></div><div id="trNotes"></div></div>
+  <div class="card scroll">
+    <table><thead><tr><th>المقرر</th><th>الوحدات</th><th>النوع (أعمال/نهائي)</th><th>الدرجة</th><th>التقدير</th><th>محروم</th><th></th></tr></thead><tbody id="trRows"></tbody></table>
+    <p><button type="button" id="trAdd">إضافة مقرر</button></p>
+  </div>
+  <div class="card">
+    <h2>متطلبات التخرج</h2>
+    <div class="row">
+      <label>وحدات البدنية والاختيار الحر المجتازة (من 6)<input class="num" id="trPf" inputmode="decimal"></label>
+      <label>ساعات خدمة المجتمع والتدريب (من 60)<input class="num" id="trHrs" inputmode="decimal"></label>
+      <label>مشروع التخرج<select id="trProj"><option value="">لم يُجتز</option><option value="1">مجتاز</option></select></label>
+    </div>
+    <div id="trGrad"></div>
+  </div>
+  <div class="card">
+    <h2>هل أستوفي شرط المسار؟</h2>
+    <div class="mut">يشترط 2.00 نقطة على الأقل في كل مقرر مرتبط بالمسار (فصلي السنة التأسيسية).</div>
+    <div class="row"><label>المسار<select id="trTrack"></select></label></div>
+    <p id="trPre" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <h2>درجة المفاضلة على المسار (تقديرية)</h2>
+    <div class="mut">تُستخدم عند التنافس على المقاعد بعد 18 وحدة. أدخل كل عنصر كنسبة من 100. طريقة تحويل العناصر إلى نسب غير منشورة.</div>
+    <div class="row" id="trAdmit"></div>
+    <p id="trAdmitOut" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <h2>نقاط التقديرات (قابلة للتعديل)</h2>
+    <div class="row" id="trPts"></div>
+    <p><button type="button" id="trReset">استرجاع النقاط الافتراضية</button></p>
+  </div>
+</section>
+
+<section id="t-ref" hidden>
+  <div class="card scroll"><h2>المسارات: سلم التقديرات</h2><table><thead><tr><th>الدرجة</th><th>الرمز</th><th>الوصف</th><th>النقاط</th></tr></thead><tbody id="trScale"></tbody></table></div>
+  <div class="card">
+    <h2>المسارات: أحكام مهمة</h2>
+    <p>الحد الأدنى للمعدل للتخرج 1.00، والإنذار الأكاديمي أقل من 1.50، ومرتبة الشرف 3.50 فأعلى (بلا رسوب أو حرمان، والتخرج خلال 6 فصول، وبلا قرار نزاهة). التقديرات القابلة للتحسين: D+ وD وE.</p>
+    <p>الحدود النوعية للتخرج: العربية 6 وحدات، الإنجليزية 6، الهوية والقيم الإسلامية والدستورية 6، التقنية والذكاء الاصطناعي 6، الرياضيات والعلوم المشتركة 4 مع متطلبات المسار، مقررات المسار 16، البدنية 3، الاختيار الحر 3.</p>
+    <p>الغياب لكل مقرر على حدة (تنبيه أول، تنبيه ثان، إنذار، حرمان): دون عذر 8% 12% 16% 20%. بعذر 12% 18% 24% 30%. مرض طويل أو مزمن 16% 24% 32% 40%. الحرمان يدخل المقرر في المعدل بصفر.</p>
+    <p class="mut">المصدر: العرض التعريفي لثانوية أميمة بنت ربيعة على انستقرام (24-9-2026). ليس نص اللائحة نفسه.</p>
+  </div>
+  <div class="card scroll"><h2>سلم التقديرات</h2><table><thead><tr><th>الدرجة</th><th>التقدير</th><th>الوصف</th><th>النقاط</th><th>بعد المعادلة</th></tr></thead><tbody id="scale"></tbody></table></div>
+  <div class="card scroll"><h2>الأوزان النسبية للمواد</h2><table id="weights"></table></div>
+  <div class="card">
+    <h2>طريقة الحساب</h2>
+    <p>درجة الفصل من 100: أعمال 25 (مشاركة 6، واجبات 6، سلوك 6، مشروع 7) + اختبار قصير 15 + نهاية الفصل 60.<br>
+    المواد العملية: اختبارات ومشاريع 60 + سلوك 20 + مشاركة 20.<br>
+    درجة المادة بعد المعادلة = (النقاط + 1) × 20، وتُوزن بالوزن النسبي.<br>
+    نسبة السنة = (نسبة الفصل الأول + نسبة الفصل الثاني) ÷ 2. النهاية الصغرى لكل مادة 50.</p>
+    <p>حسم الغياب بدون عذر: 5 أيام 1%، 8 أيام 2%، 11 يوماً 3%، 15 يوماً 4%.<br>بعذر مقبول: 15 يوماً 1%، 20 يوماً 2%، 25 يوماً 3%.</p>
+    <p class="mut">افتراضات الحاسبة (لم أجدها منصوصة): كسور درجة المادة تُقرب لأقرب عدد صحيح، والحسمان (بعذر وبدون عذر) يُجمعان. حسب المعادلة، التقدير F يساوي 20.</p>
+  </div>
+</section>
+<footer class="card">
+  <p class="privacy">🔒 أسماء الطلبة ودرجاتهم تنحفظ على جهازك فقط، ولا يتم جمع أو إرسال أي معلومات تخص الطلبة.</p>
+  <p>إذا أفادتك الحاسبة لا تنسَ صاحبها من دعوة طيبة 🤲<br><b style="color:var(--gold)">المهندس / ناصر الفضلي</b></p>
+  <div class="links" style="justify-content:center"><a href="https://www.instagram.com/nassersec/" target="_blank" rel="noopener">انستقرام <span dir="ltr">@nassersec</span></a></div>
+</footer>
+</main>
+<div id="overlay" hidden role="dialog" aria-label="بطاقة النتيجة">
+  <img id="cardImg" alt="بطاقة نتيجتك">
+  <div class="mut">اضغط مطولاً على الصورة أو بالزر الأيمن لحفظها</div>
+  <button type="button" id="close">إغلاق</button>
+</div>
+<script>
+"use strict";
+const SCALE=[[97,"A+","ممتاز مرتفع",4],[94,"A","ممتاز",3.8],[90,"A-","ممتاز منخفض",3.65],[87,"B+","جيد جداً مرتفع",3.45],[84,"B","جيد جداً",3.3],[80,"B-","جيد جداً منخفض",3.15],[77,"C+","جيد مرتفع",2.95],[74,"C","جيد",2.8],[70,"C-","جيد منخفض",2.65],[67,"D+","مقبول مرتفع",2.45],[64,"D","مقبول",2.3],[60,"D-","مقبول منخفض",2.15],[50,"E","مجتاز",1.95],[0,"F","راسب",0]];
+const NAMES={quran:"القرآن الكريم",islam:"التربية الإسلامية",ar:"اللغة العربية",en:"اللغة الإنجليزية",math:"الرياضيات",phy:"الفيزياء",chem:"الكيمياء",bio:"الأحياء",geol:"الجيولوجيا",soc:"الاجتماعيات",psy:"مبادئ علم النفس والاجتماع",hist:"التاريخ",geog:"الجغرافيا",const:"الدستور وحقوق الإنسان",phil:"مبادئ التفكير الفلسفي",fr:"اللغة الفرنسية",stat:"الإحصاء",it:"المعلوماتية",opt1:"اختيار حر 1",opt2:"اختيار حر 2",pe:"التربية البدنية"};
+const PRACTICAL=["it","opt1","opt2","pe"];
+const PLANS={
+ g10:["العاشر",{quran:20,islam:40,ar:60,en:60,math:80,phy:60,chem:60,bio:40,soc:40,it:20,pe:20}],
+ g11s:["الحادي عشر علمي",{quran:20,islam:40,ar:80,en:80,math:100,phy:80,chem:80,bio:60,geol:60,it:20,opt1:20,opt2:20,pe:20}],
+ g11a:["الحادي عشر أدبي",{quran:20,islam:40,ar:80,en:80,psy:60,hist:80,geog:80,fr:80,stat:40,it:20,opt1:20,opt2:20,pe:20}],
+ g12s:["الثاني عشر علمي",{quran:20,islam:40,ar:80,en:80,math:100,phy:80,chem:80,bio:80,const:20,it:20,opt1:20,opt2:20,pe:20}],
+ g12a:["الثاني عشر أدبي",{quran:20,islam:40,ar:80,en:80,hist:80,geog:80,const:20,phil:60,fr:80,stat:40,it:20,opt1:20,opt2:20,pe:20}]
+};
+const PARTS={normal:[["مشاركة",6],["واجبات",6],["سلوك",6],["مشروع",7],["قصير",15],["نهائي",60]],prac:[["اختبارات ومشاريع",60],["سلوك",20],["مشاركة",20]]};
+const KEY="kw-gpa-v1";
+const $=id=>document.getElementById(id);
+let S={tab:"year",plan:"g10",mode:"total",marks:{},abs:{},cum:{},f:{}};
+
+function num(v,max){
+  if(v==null)return null;
+  const s=String(v).trim().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,]/g,".");
+  if(s==="")return null;
+  if(!/^(\d+(\.\d*)?|\.\d+)$/.test(s))return NaN;
+  const n=Number(s);return n<=max?n:NaN;
+}
+const ok=n=>n!==null&&!Number.isNaN(n);
+const grade=m=>SCALE.find(g=>Math.round(m)>=g[0]);
+const conv=g=>(g[3]+1)*20;
+const fmt=n=>n==null?"—":(Math.round(n*100)/100).toFixed(2);
+
+function mark(cell,sub,mode){
+  if(!cell)return null;
+  if(mode==="total"){const n=num(cell.t,100);return ok(n)?n:null}
+  const p=PARTS[PRACTICAL.includes(sub)?"prac":"normal"];
+  const v=p.map((x,i)=>num(cell.p&&cell.p[i],x[1]));
+  return v.every(ok)?v.reduce((a,b)=>a+b,0):null;
+}
+function absence(plan){
+  const a=S.abs[plan]||{},u=num(a.u,400)||0,e=num(a.e,400)||0;
+  const du=u>=15?4:u>=11?3:u>=8?2:u>=5?1:0, de=e>=25?3:e>=20?2:e>=15?1:0;
+  return {cut:du+de,struck:u>=16||e>=26||u+e>25};
+}
+function calc(plan){
+  const w=PLANS[plan][1],m=S.marks[plan]||{},ids=Object.keys(w);
+  const sem=[0,1].map(i=>{
+    let tw=0,tp=0,tg=0,n=0;
+    for(const id of ids){const v=mark(m[id]&&m[id][i],id,S.mode);if(v===null)continue;const g=grade(v);tw+=w[id];tp+=conv(g)*w[id];tg+=g[3]*w[id];n++}
+    return n?{pct:tp/tw,gpa:tg/tw,n}:{pct:null,gpa:null,n:0};
+  });
+  const have=sem.filter(s=>s.n);
+  const avg=k=>have.length?have.reduce((a,s)=>a+s[k],0)/have.length:null;
+  const ab=absence(plan),raw=avg("pct");
+  const fails=ids.filter(id=>{const v=[0,1].map(i=>mark(m[id]&&m[id][i],id,S.mode)).filter(x=>x!==null);return v.length&&Math.round(v.reduce((a,b)=>a+b,0)/v.length)<50});
+  return {sem,gpa:avg("gpa"),raw,final:raw===null?null:Math.max(0,raw-ab.cut),ab,fails,full:sem.every(s=>s.n===ids.length),total:ids.length};
+}
+
+let lastSaved=null,toastTimer=0;
+function save(){
+  const data=JSON.stringify({...S,tab:0});
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){noSave();return}
+  if(lastSaved!==null&&data!==lastSaved){const t=$("saved");t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,1600)}
+  lastSaved=data;
+}
+function noSave(){$("noSave").hidden=false;$("saved").hidden=true}
+function field(value,max,label,on){
+  const i=document.createElement("input");i.className="num";i.dataset.max=max;i.inputMode="decimal";i.value=value||"";i.setAttribute("aria-label",label);
+  const check=()=>i.classList.toggle("bad",Number.isNaN(num(i.value,max)));
+  i.addEventListener("input",()=>{check();on(i.value);save();update()});check();return i;
+}
+function el(tag,text,cls){const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e}
+
+function buildSubjects(){
+  const body=$("subs");body.textContent="";
+  const w=PLANS[S.plan][1],m=S.marks[S.plan]||(S.marks[S.plan]={});
+  for(const id in w){
+    const tr=el("tr");tr.append(el("td",NAMES[id]),el("td",w[id]));
+    const rec=m[id]||(m[id]=[{},{}]);
+    [0,1].forEach(i=>{
+      const td=el("td"),lab=NAMES[id]+" الفصل "+(i?"الثاني":"الأول");
+      if(S.mode==="total")td.append(field(rec[i].t,100,lab,v=>rec[i].t=v));
+      else{
+        const box=el("div",null,"parts");rec[i].p=rec[i].p||[];
+        PARTS[PRACTICAL.includes(id)?"prac":"normal"].forEach((p,k)=>{const l=el("label",p[0]+" /"+p[1]);l.append(field(rec[i].p[k],p[1],lab+" "+p[0],v=>rec[i].p[k]=v));box.append(l)});
+        td.append(box);
+      }
+      const tag=el("span",null,"tag");tag.id="tag-"+id+"-"+i;td.append(tag);tr.append(td);
+    });
+    const a=el("td");a.id="avg-"+id;tr.append(a);body.append(tr);
+  }
+}
+function stat(label,value,sub){const d=el("div",null,"stat");d.append(el("span",label),el("b",value),el("span",sub||"","mut"));return d}
+
+function update(){
+  const r=calc(S.plan),m=S.marks[S.plan]||{};
+  for(const id in PLANS[S.plan][1]){
+    const v=[0,1].map(i=>mark(m[id]&&m[id][i],id,S.mode));
+    v.forEach((x,i)=>{const t=$("tag-"+id+"-"+i);if(!t)return;t.textContent=x===null?"":(S.mode==="parts"?fmt(x).replace(/\.00$/,"")+" · ":"")+grade(x)[1]+" · "+grade(x)[3];t.classList.toggle("bad-t",x!==null&&Math.round(x)<50)});
+    const h=v.filter(x=>x!==null),c=$("avg-"+id);
+    if(c){c.textContent=h.length?fmt(h.reduce((a,b)=>a+b,0)/h.length):"—";c.classList.toggle("bad-t",r.fails.includes(id))}
+  }
+  $("stats").replaceChildren(
+    stat("نسبة الفصل الأول",r.sem[0].pct===null?"—":fmt(r.sem[0].pct)+"%",r.sem[0].n+" من "+r.total+" مادة"),
+    stat("نسبة الفصل الثاني",r.sem[1].pct===null?"—":fmt(r.sem[1].pct)+"%",r.sem[1].n+" من "+r.total+" مادة"),
+    stat("معدل GPA",fmt(r.gpa),"من 4"),
+    stat("نسبة السنة",r.final===null?"—":fmt(r.final)+"%",r.ab.cut?"بعد حسم "+r.ab.cut+"%":r.full?"مكتملة":"مؤقتة"));
+  const n=$("notes");n.textContent="";
+  if(r.fails.length)n.append(el("p","مواد دون النهاية الصغرى: "+r.fails.map(i=>NAMES[i]).join("، "),"bad-t"));
+  if(r.ab.struck)n.append(el("p","تنبيه: عدد أيام الغياب يصل إلى حد الشطب من المدرسة واحتساب السنة من سنوات الرسوب.","bad-t"));
+  if(r.final!==null&&!r.full)n.append(el("p","النتيجة مؤقتة ومحسوبة على المواد المُدخلة فقط.","mut"));
+  updateCum();updateGoal();trUpdate();
+}
+
+const CUM=[["a","نسبة العاشر",["g10"],.1],["b","نسبة الحادي عشر",["g11s","g11a"],.2],["c","نسبة الثاني عشر",["g12s","g12a"],.7]];
+function buildCum(){
+  const box=$("cumIn");box.textContent="";
+  for(const [k,label,plans] of CUM){
+    const wrap=el("div"),l=el("label",label),i=field(S.cum[k],100,label,v=>S.cum[k]=v);l.append(i);wrap.append(l);
+    for(const p of plans){
+      const b=el("button","من حاسبة "+PLANS[p][0]);b.type="button";
+      b.addEventListener("click",()=>{const r=calc(p);if(r.final===null||!r.full){b.textContent="أكمل درجات "+PLANS[p][0]+" أولاً";return}S.cum[k]=fmt(r.final);save();buildCum();update()});
+      wrap.append(b);
+    }
+    box.append(wrap);
+  }
+}
+function updateCum(){
+  const v=CUM.map(c=>num(S.cum[c[0]],100)),all=v.every(ok);
+  const total=all?v.reduce((a,x,i)=>a+x*CUM[i][3],0):null;
+  $("cumOut").replaceChildren(
+    ...CUM.map((c,i)=>stat("مساهمة "+c[1].replace("نسبة ",""),ok(v[i])?fmt(v[i]*c[3]):"—","من "+Math.round(c[3]*100))),
+    stat("المعدل التراكمي",total===null?"—":fmt(total)+"%",all?"":"أدخل الصفوف الثلاثة"));
+}
+function updateGoal(){
+  const T=num(S.f.gT,100),a=num(S.f.g10,100),b=num(S.f.g11,100),o=$("goalOut");
+  o.className="";
+  if(![T,a,b].every(ok))o.textContent="أدخل الهدف ونسبتي العاشر والحادي عشر.";
+  else{const need=(T-.1*a-.2*b)/.7;
+    if(need>100){o.textContent="الهدف غير ممكن: أعلى معدل تقدر توصله "+fmt(.1*a+.2*b+70)+"%.";o.className="bad-t"}
+    else o.textContent=need<=0?"هدفك متحقق من العاشر والحادي عشر.":"تحتاج في الثاني عشر "+(Math.ceil(need*100-1e-7)/100).toFixed(2)+"% على الأقل.";}
+  const cw=num(S.f.cw,40),body=$("need");body.textContent="";
+  if(!ok(cw))return;
+  for(const g of SCALE.slice(0,-1)){
+    const x=Math.max(0,Math.ceil(g[0]-cw-1e-9)),tr=el("tr");
+    tr.append(el("td",g[1]+" ("+g[0]+" فأعلى)"),el("td",x>60?"غير ممكن":x));body.append(tr);
+  }
+}
+
+function buildRef(){
+  SCALE.forEach((g,i)=>{const tr=el("tr");[(i?g[0]+" – "+(SCALE[i-1][0]-1):"97 – 100"),g[1],g[2],g[3].toFixed(2),Math.round(conv(g))].forEach(x=>tr.append(el("td",x)));$("scale").append(tr)});
+  const head=el("tr");head.append(el("th","المادة"));Object.values(PLANS).forEach(p=>head.append(el("th",p[0])));$("weights").append(head);
+  for(const id in NAMES){const tr=el("tr");tr.append(el("td",NAMES[id]));Object.values(PLANS).forEach(p=>tr.append(el("td",p[1][id]||"—")));$("weights").append(tr)}
+}
+/* نظام المسارات */
+const KINDS={t:["نظري",40,60],l:["عملي",50,50],x:["استكشافي",60,40]};
+const SEMS=["الأول","الثاني","الثالث","الرابع","الخامس","السادس","الصيفي"];
+const ADMIT=[["المعدل التراكمي",35],["مقررات المسار",25],["القدرات",15],["الميول",10],["الاستكشاف",10],["تقرير الإرشاد",5]];
+const course=(n,k)=>({n,u:"1",k:k||"t"});
+const TSCALE=[[95,"A+","ممتاز مرتفع",4],[90,"A","ممتاز",3.75],[85,"B+","جيد جداً مرتفع",3.5],[80,"B","جيد جداً",3],[75,"C+","جيد مرتفع",2.5],[70,"C","جيد",2],[65,"D+","مقبول مرتفع",1.5],[60,"D","مقبول",1],[50,"E","مقبول منخفض",.5],[0,"F","راسب",0]];
+const trGrade=m=>TSCALE.find(g=>Math.round(m)>=g[0]);
+const TRACKS=[["الرياضيات",["الرياضيات"]],["العلوم",["العلوم المتكاملة"]],["التكنولوجيا والذكاء الاصطناعي",["الحوسبة","الرياضيات"]],["اللغات",["اللغة العربية","اللغة الإنجليزية"]],["القانون",["اللغة العربية","الدراسات الاجتماعية"]],["العلوم الاجتماعية",["الدراسات الاجتماعية"]],["التجاري",["الرياضيات"]],["الصناعي",["الرياضيات","العلوم المتكاملة"]]];
+function defaultSem(i){
+  if(i<2)return ["التربية الإسلامية","اللغة العربية","اللغة الإنجليزية","الرياضيات","العلوم المتكاملة","الدراسات الاجتماعية","الحوسبة الرقمية"].map(n=>course(n)).concat(course(i?"استكشاف 2":"استكشاف 1","x"));
+  if(i<6)return ["التربية الإسلامية","اللغة العربية","اللغة الإنجليزية","الحوسبة والذكاء الاصطناعي"].map(n=>course(n)).concat([1,2,3,4].map(k=>course("مقرر تخصصي "+k)));
+  return [];
+}
+function tr(){
+  const t=S.tr||(S.tr={});
+  t.sem=t.sem||SEMS.map((_,i)=>defaultSem(i));
+  t.cur=t.cur||0;t.mode=t.mode||"total";t.pts2=t.pts2||TSCALE.map(g=>String(g[3]));t.ad=t.ad||[];
+  return t;
+}
+function trMark(c){
+  if(tr().mode==="total"){const n=num(c.t,100);return ok(n)?n:null}
+  const k=KINDS[c.k],a=num(c.a,k[1]),b=num(c.b,k[2]);return ok(a)&&ok(b)?a+b:null;
+}
+function trPoint(m){const i=TSCALE.indexOf(trGrade(m)),p=num(tr().pts2[i],4);return ok(p)?p:TSCALE[i][3]}
+function trSum(list){
+  let u=0,q=0,earned=0;
+  for(const c of list){const m=c.d?0:trMark(c),w=num(c.u,10);if(m===null||!ok(w)||!w)continue;const p=c.d?0:trPoint(m);u+=w;q+=p*w;if(!c.d&&Math.round(m)>=50)earned+=w}
+  return {u,earned,q,gpa:u?q/u:null};
+}
+function trBuild(){
+  const t=tr(),body=$("trRows");body.textContent="";
+  t.sem[t.cur].forEach((c,i)=>{
+    const row=el("tr"),name=el("input");name.value=c.n;name.setAttribute("aria-label","اسم المقرر");
+    name.addEventListener("input",()=>{c.n=name.value;save()});
+    const kind=el("select");kind.setAttribute("aria-label","نوع المقرر");
+    for(const k in KINDS)kind.add(new Option(KINDS[k][0]+" "+KINDS[k][1]+"/"+KINDS[k][2],k));
+    kind.value=c.k;kind.addEventListener("change",()=>{c.k=kind.value;save();trBuild();trUpdate()});
+    const cells=[name,field(c.u,10,"وحدات "+c.n,v=>c.u=v),kind];
+    let mk;
+    if(t.mode==="total")mk=field(c.t,100,"درجة "+c.n,v=>c.t=v);
+    else{mk=el("div",null,"parts");[["a","أعمال",1],["b","نهائي",2]].forEach(x=>{const l=el("label",x[1]+" /"+KINDS[c.k][x[2]]);l.append(field(c[x[0]],KINDS[c.k][x[2]],x[1]+" "+c.n,v=>c[x[0]]=v));mk.append(l)})}
+    cells.push(mk);
+    for(const n of cells){const td=el("td");td.append(n);row.append(td)}
+    const res=el("td");res.className="res";row.append(res);
+    const dep=el("input");dep.type="checkbox";dep.checked=!!c.d;dep.setAttribute("aria-label","محروم من "+c.n);
+    dep.addEventListener("change",()=>{c.d=dep.checked;save();trUpdate()});const dt=el("td");dt.append(dep);row.append(dt);
+    const del=el("button","حذف");del.type="button";del.addEventListener("click",()=>{t.sem[t.cur].splice(i,1);save();trBuild();trUpdate()});
+    const td=el("td");td.append(del);row.append(td);body.append(row);
+  });
+}
+function trUpdate(){
+  const t=tr();
+  [...$("trRows").children].forEach((row,i)=>{
+    const k=t.sem[t.cur][i],m=trMark(k),c=row.querySelector(".res");
+    c.textContent=k.d?"ح · 0":m===null?"—":trGrade(m)[1]+" · "+trPoint(m);c.classList.toggle("bad-t",k.d||(m!==null&&Math.round(m)<50));
+  });
+  const now=trSum(t.sem[t.cur]),all=trSum(t.sem.flat());
+  $("trStats").replaceChildren(
+    stat("معدل الفصل "+SEMS[t.cur],fmt(now.gpa),"على "+now.u+" وحدة"),
+    stat("المعدل التراكمي",fmt(all.gpa),"من 4، على "+all.u+" وحدة"),
+    stat("وحدات مجتازة في المعدل",all.earned,"من 48"));
+  const notes=$("trNotes");notes.textContent="";
+  const failed=t.sem.flat().some(c=>c.d||(trMark(c)!==null&&Math.round(trMark(c))<50));
+  if(all.gpa!==null&&all.gpa<1.5)notes.append(el("p","إنذار أكاديمي: المعدل التراكمي أقل من 1.50.","bad-t"));
+  if(all.gpa!==null&&all.gpa>=3.5&&!failed)notes.append(el("p","المعدل ضمن حد مرتبة الشرف (3.50)، مع بقية شروطها."));
+  const need=TRACKS[t.track||0][1],low=[],miss=[];
+  for(const n of need)for(const i of [0,1]){const c=t.sem[i].find(c=>c.n.includes(n)),m=c?trMark(c):null,label=n+" (الفصل "+SEMS[i]+")";
+    if(c&&c.d)low.push(label);else if(m===null)miss.push(label);else if(trPoint(m)<2)low.push(label)}
+  $("trPre").textContent=low.length?"لا تستوفي الشرط في: "+low.join("، "):miss.length?"أدخل درجات: "+miss.join("، "):"تستوفي الشرط النوعي لهذا المسار.";
+  $("trPre").className=low.length?"bad-t":"";
+  const pf=num($("trPf").value,6),hrs=num($("trHrs").value,1000);
+  const req=[["48 وحدة داخلة في المعدل",all.earned>=48],["6 وحدات بدنية واختيار حر",ok(pf)&&pf>=6],["60 ساعة ميدانية",ok(hrs)&&hrs>=60],["مشروع التخرج",$("trProj").value==="1"],["معدل تراكمي 1.00 فأعلى",all.gpa!==null&&all.gpa>=1]];
+  const g=$("trGrad");g.replaceChildren(...req.map(r=>el("div",(r[1]?"✓ ":"✗ ")+r[0],r[1]?"":"mut")));
+  g.append(el("p",req.every(r=>r[1])?"مستوفي المتطلبات المذكورة (بالإضافة إلى متطلبات المسار).":"باقي متطلبات على التخرج."));
+  const v=ADMIT.map((a,i)=>num(t.ad[i],100));
+  $("trAdmitOut").textContent=v.every(ok)?"درجة المفاضلة: "+fmt(v.reduce((s,x,i)=>s+x*ADMIT[i][1]/100,0))+" من 100":"أدخل العناصر الستة.";
+}
+function trPtsBuild(){
+  const box=$("trPts");box.textContent="";
+  TSCALE.forEach((g,i)=>{const l=el("label",g[1]);l.append(field(tr().pts2[i],4,"نقاط "+g[1],v=>tr().pts2[i]=v));box.append(l)});
+}
+function trStart(){
+  SEMS.forEach((n,i)=>$("trSem").add(new Option("الفصل "+n,i)));
+  TRACKS.forEach((x,i)=>$("trTrack").add(new Option(x[0],i)));
+  $("trSem").addEventListener("change",e=>{tr().cur=+e.target.value;save();trBuild();trUpdate()});
+  $("trMode").addEventListener("change",e=>{tr().mode=e.target.value;save();trBuild();trUpdate()});
+  $("trTrack").addEventListener("change",e=>{tr().track=+e.target.value;save();trUpdate()});
+  $("trAdd").addEventListener("click",()=>{tr().sem[tr().cur].push(course("مقرر جديد"));save();trBuild();trUpdate()});
+  $("trReset").addEventListener("click",()=>{tr().pts2=TSCALE.map(g=>String(g[3]));save();trPtsBuild();trUpdate()});
+  for(const [id,k] of [["trPf","pf"],["trHrs","hrs"],["trProj","proj"]])$(id).addEventListener("input",()=>{tr()[k]=$(id).value;save();trUpdate()});
+  TSCALE.forEach((g,i)=>{const row=el("tr");[i?(g[0]?g[0]+" – "+(TSCALE[i-1][0]-1):"0 – 49"):"95 – 100",g[1],g[2],g[3].toFixed(2)].forEach(x=>row.append(el("td",x)));$("trScale").append(row)});
+  trFill();
+}
+function trFill(){
+  const t=tr();
+  $("trSem").value=t.cur;$("trMode").value=t.mode;$("trTrack").value=t.track||0;
+  for(const [id,k] of [["trPf","pf"],["trHrs","hrs"],["trProj","proj"]])$(id).value=t[k]||"";
+  const box=$("trAdmit");box.textContent="";
+  ADMIT.forEach((a,i)=>{const l=el("label",a[0]+" ("+a[1]+"%)");l.append(field(t.ad[i],100,a[0],v=>tr().ad[i]=v));box.append(l)});
+  trBuild();trPtsBuild();trUpdate();
+}
+
+/* ملفات الطلاب */
+const FIELDS=["plan","mode","marks","abs","cum","f","tr"];
+const CLASSES=[...Object.entries(PLANS).map(([k,p])=>[k,p[0]]),["tr","نظام المسارات"]];
+const kid=()=>S.kids[S.cur];
+const className=c=>(CLASSES.find(x=>x[0]===c)||CLASSES[0])[1];
+const kidLabel=(k,i)=>k.name.trim()||"طالب "+(i+1);
+function stash(){kid().data=JSON.parse(JSON.stringify(Object.fromEntries(FIELDS.map(f=>[f,S[f]]))))}
+function kidList(){
+  const box=$("kidList");box.textContent="";
+  S.kids.forEach((k,i)=>{const b=el("button",kidLabel(k,i)+" · "+className(k.cls));b.type="button";b.setAttribute("aria-pressed",i===S.cur);
+    b.addEventListener("click",()=>{if(i===S.cur)return;stash();openKid(i)});box.append(b)});
+  const add=el("button","+ طالب جديد");add.type="button";add.id="kidAdd";
+  add.addEventListener("click",()=>{stash();S.kids.push({name:"",cls:"g10",data:{plan:"g10",mode:"total",marks:{},abs:{},cum:{},f:{}}});openKid(S.kids.length-1);$("kidName").focus()});
+  box.append(add);
+}
+function openKid(i){
+  S.cur=i;const d=kid().data||{};
+  for(const f of FIELDS)S[f]=d[f]===undefined?undefined:JSON.parse(JSON.stringify(d[f]));
+  $("plan").value=S.plan;$("mode").value=S.mode;
+  $("kidName").value=kid().name;$("kidClass").value=kid().cls;
+  for(const [id,max] of [["gT",100],["g10",100],["g11",100],["cw",40]]){$(id).value=S.f[id]||"";$(id).classList.toggle("bad",Number.isNaN(num($(id).value,max)))}
+  buildSubjects();fillAbs();buildCum();trFill();kidList();showTab(kid().cls==="tr"?"tracks":"year");update();
+}
+function kidsStart(){
+  if(!Array.isArray(S.kids)||!S.kids.length){S.kids=[{name:"",cls:S.plan,data:{}}];S.cur=0}
+  if(!S.kids[S.cur])S.cur=0;
+  CLASSES.forEach(c=>$("kidClass").add(new Option(c[1],c[0])));
+  $("kidName").value=kid().name;$("kidClass").value=kid().cls;
+  $("kidName").addEventListener("input",()=>{kid().name=$("kidName").value;save();kidList()});
+  $("kidClass").addEventListener("change",()=>{
+    const c=$("kidClass").value;kid().cls=c;
+    if(c!=="tr"){S.plan=c;$("plan").value=c;buildSubjects();fillAbs()}
+    save();kidList();showTab(c==="tr"?"tracks":"year");update();
+  });
+  let armed=0;
+  const reset=()=>{clearTimeout(armed);armed=0;$("kidDel").textContent="حذف الطالب"};
+  $("kidDel").addEventListener("click",()=>{
+    if(!armed){$("kidDel").textContent="اضغط مرة ثانية لحذف "+kidLabel(kid(),S.cur);armed=setTimeout(reset,3000);return}
+    reset();S.kids.splice(S.cur,1);
+    if(!S.kids.length)S.kids.push({name:"",cls:"g10",data:{plan:"g10",mode:"total",marks:{},abs:{},cum:{},f:{}}});
+    openKid(Math.min(S.cur,S.kids.length-1));
+  });
+  $("kidList").addEventListener("click",reset,true);
+  kidList();
+}
+
+const TABS={year:"حاسبة السنة",tracks:"المسارات",cum:"المعدل التراكمي",goal:"أهدافي",ref:"الجداول المرجعية"};
+function showTab(t){
+  S.tab=t;for(const k in TABS)$("t-"+k).hidden=k!==t;
+  [...$("tabs").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));save();
+}
+function fillAbs(){
+  const a=S.abs[S.plan]||{};$("abU").value=a.u||"";$("abE").value=a.e||"";
+  for(const id of ["abU","abE"])$(id).classList.toggle("bad",Number.isNaN(num($(id).value,400)));
+}
+
+function start(saved){
+  try{const d=saved&&saved.plan?saved:JSON.parse(localStorage.getItem(KEY));if(d&&PLANS[d.plan])S=Object.assign(S,d)}catch(e){}
+  for(const k in TABS){const b=el("button",TABS[k]);b.type="button";b.dataset.t=k;b.addEventListener("click",()=>showTab(k));$("tabs").append(b)}
+  for(const k in PLANS)$("plan").add(new Option(PLANS[k][0],k));
+  $("plan").value=S.plan;$("mode").value=S.mode;
+  $("plan").addEventListener("change",e=>{S.plan=e.target.value;save();buildSubjects();fillAbs();update()});
+  $("mode").addEventListener("change",e=>{S.mode=e.target.value;save();buildSubjects();update()});
+  let armed=0;
+  $("clear").addEventListener("click",e=>{
+    const b=e.target;
+    if(!armed){b.textContent="اضغط مرة ثانية للتأكيد";armed=setTimeout(()=>{armed=0;b.textContent="مسح درجات هذا الصف"},3000);return}
+    clearTimeout(armed);armed=0;b.textContent="مسح درجات هذا الصف";delete S.marks[S.plan];delete S.abs[S.plan];save();buildSubjects();fillAbs();update();
+  });
+  for(const [id,k] of [["abU","u"],["abE","e"]])$(id).addEventListener("input",e=>{(S.abs[S.plan]||(S.abs[S.plan]={}))[k]=e.target.value;e.target.classList.toggle("bad",Number.isNaN(num(e.target.value,400)));save();update()});
+  for(const [id,max] of [["gT",100],["g10",100],["g11",100],["cw",40]]){
+    const i=$(id);i.value=S.f[id]||"";
+    i.addEventListener("input",()=>{S.f[id]=i.value;i.classList.toggle("bad",Number.isNaN(num(i.value,max)));save();updateGoal()});
+  }
+  $("copy").addEventListener("click",async()=>{
+    const r=calc(S.plan);
+    const text=[kidLabel(kid(),S.cur)+" — "+PLANS[S.plan][0],"الفصل الأول: "+fmt(r.sem[0].pct),"الفصل الثاني: "+fmt(r.sem[1].pct),"GPA: "+fmt(r.gpa),"نسبة السنة: "+fmt(r.final)+(r.full?"":" (مؤقتة)")].join("\n");
+    try{await navigator.clipboard.writeText(text);$("copied").textContent="تم النسخ"}
+    catch(e){const t=$("summary");t.hidden=false;t.value=text;t.select();$("copied").textContent="انسخ النص من المربع"}
+  });
+  buildSubjects();fillAbs();buildCum();buildRef();trStart();kidsStart();showTab(TABS[S.tab]?S.tab:"year");update();
+  window.claude?.hot?.snapshot(()=>S);
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+</script>
+<script>
+"use strict";
+(()=>{
+const pref=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:v==="1"}catch(e){return d}};
+const keep=(k,v)=>{try{localStorage.setItem(k,v?"1":"0")}catch(e){}};
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let soundOn=pref("kw-sound",true),motionOn=pref("kw-motion",!calm),ac=null;
+
+/* أصوات مولّدة داخل المتصفح */
+function tone(f,at,len,type,vol){
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+  o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+}
+const SFX={tap:[[520,0,.08,"triangle",.08]],key:[[880,0,.035,"sine",.035]],tab:[[523,0,.12,"sine",.08],[784,.07,.16,"sine",.08]],bad:[[190,0,.2,"sawtooth",.05]],
+  win:[[523,0,.25,"triangle",.1],[659,.11,.25,"triangle",.1],[784,.22,.25,"triangle",.1],[1047,.33,.6,"triangle",.12]]};
+function play(n){
+  if(!soundOn)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();SFX[n].forEach(a=>tone(...a))}catch(e){}
+}
+
+/* الخلفية المتحركة */
+const cv=$("sky"),cx=cv.getContext("2d"),SYM=["π","Σ","√x","A+","x²","∫","Δ","H₂O","4.00","أ ب","🎓","📚","✏️","⚛","%"];
+let W,H,dots=[],burst=[],mx=0,my=0,raf=0;
+function size(){
+  const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);
+  dots=Array.from({length:Math.min(60,Math.round(W*H/17000))},(_,i)=>({x:Math.random()*W,y:Math.random()*H,v:.12+Math.random()*.35,z:.4+Math.random()*.9,s:SYM[i%SYM.length],a:Math.random()*6}));
+  draw(0);
+}
+function draw(t){
+  cx.clearRect(0,0,W,H);
+  [[.15,.1,"79,224,208"],[.9,.45,"90,130,255"],[.3,.95,"255,203,87"]].forEach(([x,y,c],i)=>{
+    const px=W*x+Math.sin(t/4000+i*2)*60,py=H*y+Math.cos(t/5000+i)*60,g=cx.createRadialGradient(px,py,0,px,py,Math.max(W,H)*.45);
+    g.addColorStop(0,"rgba("+c+",.17)");g.addColorStop(1,"rgba("+c+",0)");cx.fillStyle=g;cx.fillRect(0,0,W,H)});
+  cx.strokeStyle="rgba(140,170,240,.06)";cx.lineWidth=1;cx.beginPath();
+  for(let x=0;x<W;x+=44){cx.moveTo(x,0);cx.lineTo(x,H)}for(let y=0;y<H;y+=44){cx.moveTo(0,y);cx.lineTo(W,y)}cx.stroke();
+  for(let i=0;i<dots.length;i++){
+    const p=dots[i];if(motionOn){p.y-=p.v;if(p.y<-30){p.y=H+30;p.x=Math.random()*W}}
+    const x=p.x+Math.sin(t/1800+p.a)*14+mx*p.z*22,y=p.y+my*p.z*22;p.px=x;p.py=y;
+    cx.font=Math.round(13+p.z*13)+"px Tajawal,sans-serif";cx.fillStyle="rgba(190,215,255,"+(.1+p.z*.2)+")";cx.fillText(p.s,x,y);
+    for(let j=0;j<i;j++){const q=dots[j],d=Math.hypot(q.px-x,q.py-y);if(d<110){cx.strokeStyle="rgba(79,224,208,"+(.14*(1-d/110))+")";cx.beginPath();cx.moveTo(x,y);cx.lineTo(q.px,q.py);cx.stroke()}}
+  }
+  burst=burst.filter(b=>b.life>0);
+  for(const b of burst){b.x+=b.vx;b.y+=b.vy;b.vy+=.12;b.life--;cx.fillStyle=b.c;cx.globalAlpha=Math.min(1,b.life/30);cx.fillRect(b.x,b.y,7,11);cx.globalAlpha=1}
+}
+function loop(t){draw(t);raf=(motionOn&&!document.hidden)?requestAnimationFrame(loop):0}
+function run(){if(!raf&&motionOn&&!document.hidden)raf=requestAnimationFrame(loop)}
+function confetti(){
+  if(!motionOn)return;
+  for(let i=0;i<140;i++)burst.push({x:W/2,y:H*.3,vx:(Math.random()-.5)*13,vy:-Math.random()*9-1,life:80+Math.random()*60,c:["#ffcb57","#4fe0d0","#7ab8ff","#ff8fb1"][i%4]});
+}
+
+/* الحلقة: معدل التبويب المفتوح */
+let shown=0,anim=0,party=false;
+function current(){
+  if(S.tab==="tracks")return {g:trSum(tr().sem.flat()).gpa,cap:"تراكمي المسارات",full:false};
+  const r=calc(S.plan);return {g:r.gpa,cap:"GPA من 4",full:r.full};
+}
+function hero(){
+  const c=current(),to=c.g||0,from=shown,t0=performance.now();
+  $("ringCap").textContent=c.cap;
+  $("ringArc").style.strokeDashoffset=440*(1-to/4);$("ringArc").style.stroke=to>=3.5?"var(--gold)":"var(--ac)";
+  cancelAnimationFrame(anim);
+  const step=t=>{const k=motionOn?Math.min(1,(t-t0)/600):1;shown=from+(to-from)*k;$("ringNum").textContent=shown.toFixed(2);if(k<1)anim=requestAnimationFrame(step)};
+  step(t0);
+  const win=c.full&&to>=3.5;if(win&&!party){play("win");confetti()}party=win;
+}
+
+/* بطاقة النتيجة */
+async function card(){
+  try{await document.fonts.load('700 60px "El Messiri"')}catch(e){}
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#0a1633");g.addColorStop(1,"#12386a");x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.fillStyle="rgba(255,255,255,.06)";x.font="90px serif";["π","Σ","√","A+","∫","Δ","x²","%"].forEach((s,i)=>x.fillText(s,(i%2?880:90),170+i*150));
+  x.strokeStyle="#ffcb57";x.lineWidth=4;x.strokeRect(40,40,1000,1270);
+  x.textAlign="center";x.direction="rtl";
+  const say=(t,y,size,color)=>{x.fillStyle=color;x.font='700 '+size+'px "El Messiri",Tajawal,"Geeza Pro",sans-serif';x.fillText(t,540,y)};
+  const r=current();let title,lines;
+  if(S.tab==="tracks"){title="نظام المسارات";const a=trSum(tr().sem.flat());lines=["الوحدات المحتسبة: "+a.u]}
+  else{const y=calc(S.plan);title="الصف "+PLANS[S.plan][0];lines=["نسبة السنة: "+(y.final===null?"—":fmt(y.final)+"%")+(y.full?"":" (مؤقتة)")]}
+  say(kid().name.trim()||"بطاقة نتيجتي",170,70,"#eef3ff");say(title,260,48,"#a7b5d6");
+  x.lineWidth=38;x.lineCap="round";x.strokeStyle="rgba(255,255,255,.12)";x.beginPath();x.arc(540,590,235,0,Math.PI*2);x.stroke();
+  x.strokeStyle=(r.g||0)>=3.5?"#ffcb57":"#4fe0d0";if(r.g){x.beginPath();x.arc(540,590,235,-Math.PI/2,-Math.PI/2+Math.PI*2*r.g/4);x.stroke()}
+  say(fmt(r.g),625,140,"#fff");say("GPA من 4",700,38,"#a7b5d6");
+  lines.forEach((t,i)=>say(t,940+i*70,52,"#4fe0d0"));
+  say("المهندس / ناصر الفضلي",1130,58,"#ffcb57");say("انستقرام: nassersec@",1188,34,"#eef3ff");say("حساب تقديري غير رسمي",1280,26,"#a7b5d6");
+  $("cardImg").src=c.toDataURL("image/png");$("overlay").hidden=false;$("close").focus();play("win");
+}
+
+function labels(){$("sound").textContent=soundOn?"🔊 الصوت شغال":"🔇 الصوت مطفي";$("motion").textContent=motionOn?"✨ الحركة شغالة":"⏸ الحركة موقفة"}
+$("sound").addEventListener("click",()=>{soundOn=!soundOn;keep("kw-sound",soundOn);labels();play("tab")});
+$("motion").addEventListener("click",()=>{motionOn=!motionOn;keep("kw-motion",motionOn);labels();run();draw(0)});
+$("shot").addEventListener("click",card);
+$("close").addEventListener("click",()=>$("overlay").hidden=true);
+addEventListener("keydown",e=>{if(e.key==="Escape")$("overlay").hidden=true});
+document.addEventListener("click",e=>{const b=e.target.closest("button,a");if(b&&!["sound","shot"].includes(b.id))play(b.closest("#tabs")?"tab":"tap");setTimeout(hero)});
+document.addEventListener("input",e=>{if(e.target.tagName==="INPUT")play(e.target.classList.contains("bad")?"bad":"key");setTimeout(hero)});
+document.addEventListener("change",()=>setTimeout(hero));
+addEventListener("pointermove",e=>{mx=e.clientX/W-.5;my=e.clientY/H-.5},{passive:true});
+addEventListener("resize",size);document.addEventListener("visibilitychange",run);
+labels();size();run();setTimeout(hero,60);
+})();
+</script>
+<script>
+"use strict";
+/* رسالة خطأ تحت أي خانة رقمية فيها إدخال غلط */
+(()=>{
+const MAX={abU:400,abE:400,gT:100,g10:100,g11:100,cw:40,trPf:6,trHrs:1000};
+function check(i){
+  if(!i||i.tagName!=="INPUT")return;
+  const max=+(i.dataset.max||MAX[i.id]);if(!max)return;
+  const wrong=Number.isNaN(num(i.value,max));
+  let m=i.nextElementSibling;if(!m||!m.classList.contains("err"))m=null;
+  i.classList.toggle("bad",wrong);i.setAttribute("aria-invalid",wrong);
+  if(!wrong){if(m)m.remove();return}
+  const v=i.value.trim();
+  const text="⚠️ خطأ: "+(/^[-−]/.test(v)?"ما يصير رقم سالب":Number.isNaN(num(v,Infinity))?"اكتب أرقام فقط":"أعلى رقم مسموح "+max);
+  if(!m){m=el("span",null,"err");m.setAttribute("role","alert");i.after(m)}
+  if(m.textContent!==text)m.textContent=text;
+}
+const all=()=>document.querySelectorAll("main input").forEach(check);
+document.addEventListener("input",e=>check(e.target),true);
+new MutationObserver(all).observe(document.querySelector("main"),{childList:true,subtree:true});
+all();
+})();
+</script>
+<div id="panel" hidden role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <div id="panelBox">
+    <div class="row" style="justify-content:space-between;align-items:center"><h2 id="panelTitle"></h2><button type="button" id="panelClose">إغلاق</button></div>
+    <div id="panelBody"></div>
+  </div>
+</div>
+<script>
+"use strict";
+(()=>{
+const body=()=>$("panelBody");
+const add=(tag,text,cls,to)=>{const e=el(tag,text,cls);(to||body()).append(e);return e};
+function table(head,rows){
+  const wrap=add("div",null,"scroll"),t=add("table",null,null,wrap),h=add("tr",null,null,t);
+  head.forEach(x=>add("th",x,null,h));
+  rows.forEach(r=>{const tr=add("tr",null,null,t);r.forEach(x=>add("td",x,null,tr))});
+}
+const btn=(text,on,to)=>{const b=add("button",text,null,to);b.type="button";b.addEventListener("click",on);return b};
+const pct=v=>v===null?"—":fmt(v)+"%";
+const isTracks=()=>kid().cls==="tr";
+
+/* وين أركز؟ مقدار ارتفاع نسبة السنة لو ارتفعت المادة للتقدير التالي */
+function gains(){
+  const w=PLANS[S.plan][1],m=S.marks[S.plan]||{},ids=Object.keys(w);
+  const val=(id,i)=>mark(m[id]&&m[id][i],id,S.mode);
+  const used=[0,1].filter(i=>ids.some(id=>val(id,i)!==null));
+  if(!used.length)return null;
+  const sem=used[used.length-1],tw=ids.reduce((a,id)=>a+(val(id,sem)===null?0:w[id]),0),list=[];
+  for(const id of ids){
+    const v=val(id,sem);if(v===null)continue;
+    const k=SCALE.indexOf(grade(v));if(k<=0)continue;
+    const next=SCALE[k-1];
+    list.push({id,v,next,w:w[id],gain:(conv(next)-conv(SCALE[k]))*w[id]/tw/used.length});
+  }
+  return {sem,list:list.sort((a,b)=>b.gain-a.gain)};
+}
+function focus(){
+  if(isTracks()){add("p","هذي الأداة للعاشر والحادي عشر والثاني عشر. في المسارات ركّز على المقررات الأكثر وحدات والأقل درجة.");return}
+  const g=gains();
+  if(!g){add("p","أدخل درجات المواد أولاً، وبعدها أرتب لك المواد.");return}
+  if(!g.list.length){add("p","ما شاء الله، كل المواد المدخلة في أعلى تقدير 👏");return}
+  add("p","بناءً على درجات الفصل "+(g.sem?"الثاني":"الأول")+". المادة الأولى هي الأكثر تأثيراً على نسبة السنة.","mut");
+  table(["المادة","درجتك","الهدف","الوزن","ترتفع نسبتك"],g.list.map(x=>[NAMES[x.id],String(Math.round(x.v*100)/100),x.next[0]+" (\u200E"+x.next[1]+"\u200E)",String(x.w),"\u200E+"+x.gain.toFixed(2)+"%"]));
+}
+
+/* لوحة العائلة */
+function withKid(i,fn){
+  if(i===S.cur)return fn();
+  const saved=FIELDS.map(f=>S[f]),d=JSON.parse(JSON.stringify(S.kids[i].data||{}));
+  FIELDS.forEach(f=>S[f]=d[f]!==undefined?d[f]:(f==="tr"?undefined:f==="plan"?"g10":f==="mode"?"total":{}));
+  try{return fn()}finally{FIELDS.forEach((f,j)=>S[f]=saved[j])}
+}
+function family(){
+  table(["الاسم","الصف","النسبة","GPA"],S.kids.map((k,i)=>withKid(i,()=>{
+    if(k.cls==="tr")return [kidLabel(k,i),className(k.cls),"—",fmt(trSum(tr().sem.flat()).gpa)];
+    const r=calc(S.plan);
+    return [kidLabel(k,i),className(k.cls),pct(r.final)+(r.final!==null&&!r.full?" (مؤقتة)":""),fmt(r.gpa)];
+  })));
+}
+
+/* تقرير للطباعة */
+function report(){
+  add("h2",kidLabel(kid(),S.cur)+" — "+className(kid().cls));
+  if(isTracks()){
+    const rows=[];
+    tr().sem.forEach((list,i)=>list.forEach(c=>{const m=c.d?0:trMark(c);if(m===null)return;rows.push([SEMS[i],c.n,String(c.u),c.d?"محروم":String(m),c.d?"0":"\u200E"+trGrade(m)[1]+"\u200E · "+trPoint(m)])}));
+    table(["الفصل","المقرر","الوحدات","الدرجة","التقدير"],rows);
+    add("p","المعدل التراكمي: "+fmt(trSum(tr().sem.flat()).gpa)+" من 4");
+  }else{
+    const w=PLANS[S.plan][1],m=S.marks[S.plan]||{};
+    table(["المادة","الوزن","الفصل الأول","الفصل الثاني"],Object.keys(w).map(id=>[NAMES[id],String(w[id]),...[0,1].map(i=>{const v=mark(m[id]&&m[id][i],id,S.mode);return v===null?"—":Math.round(v*100)/100+" (\u200E"+grade(v)[1]+"\u200E)"})]));
+    const r=calc(S.plan);
+    add("p","نسبة السنة: "+pct(r.final)+(r.full?"":" (مؤقتة)")+" · GPA: "+fmt(r.gpa)+" من 4"+(r.ab.cut?" · خصم الغياب: "+r.ab.cut+"%":""));
+  }
+  add("p","إعداد المهندس / ناصر الفضلي · انستقرام @nassersec · حساب تقديري غير رسمي","mut");
+  btn("طباعة أو حفظ PDF",()=>print());
+  add("p","إذا ما اشتغل زر الطباعة في متصفحك، صوّر الشاشة.","mut");
+}
+
+/* حفظ ونقل الدرجات */
+function pack(){stash();return JSON.stringify({app:"kw-gpa",v:1,cur:S.cur,kids:S.kids})}
+function parse(text){
+  const d=JSON.parse(text);
+  const obj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+  const classes=[...Object.keys(PLANS),"tr"];
+  if(!obj(d)||d.app!=="kw-gpa"||!Array.isArray(d.kids)||!d.kids.length)throw 0;
+  for(const k of d.kids){
+    if(!obj(k)||typeof k.name!=="string"||!classes.includes(k.cls)||!obj(k.data))throw 0;
+    if(k.data.plan!==undefined&&!PLANS[k.data.plan])throw 0;
+  }
+  return d;
+}
+function restore(d){
+  const old=[S.kids,S.cur];
+  try{S.kids=d.kids;openKid(d.kids[d.cur]?d.cur:0);save();return true}
+  catch(e){S.kids=old[0];openKid(old[1]);return false}
+}
+function backup(){
+  add("p","احفظ الملف أو انسخ الرمز، وبعدين استرجعه في أي جهاز. فيه أسماء عيالك ودرجاتهم، فلا ترسله لأحد ما تعرفه.");
+  const code=pack(),row=add("div",null,"row");
+  const box=add("textarea");box.value=code;box.setAttribute("aria-label","رمز الدرجات");
+  const msg=add("p","");msg.setAttribute("role","status");
+  const say=(t,bad)=>{msg.textContent=t;msg.className=bad?"bad-t":""};
+  if(!window.claude)btn("⬇️ حفظ كملف",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([code],{type:"application/json"}));a.download="درجات-عيالي.json";document.body.append(a);a.click();a.remove();say("إذا ما نزل الملف، انسخ الرمز واحفظه عندك.")},row);
+  btn("📋 نسخ الرمز",async()=>{box.value=code;try{await navigator.clipboard.writeText(code);say("تم النسخ.")}catch(e){box.select();say("حدد الرمز وانسخه يدوياً.")}},row);
+  add("p","انسخ الرمز واحفظه في الملاحظات عندك.","mut");
+  add("h2","استرجاع");
+  const file=add("input");file.type="file";file.accept=".json,application/json";file.setAttribute("aria-label","اختر ملف الدرجات");
+  file.addEventListener("change",async()=>{if(file.files[0]){box.value=await file.files[0].text();armed=false;go.textContent=label;say("تم فتح الملف. اضغط استرجاع.")}});
+  add("p","أو الصق الرمز في المربع أعلاه.","mut");
+  const label="استرجاع الدرجات";let armed=false;
+  const go=btn(label,()=>{
+    let d;try{d=parse(box.value.trim())}catch(e){armed=false;go.textContent=label;say("⚠️ خطأ: الرمز أو الملف غير صحيح.",true);return}
+    if(!armed){armed=true;go.textContent="اضغط مرة ثانية: راح يستبدل الطلاب الموجودين";return}
+    armed=false;go.textContent=label;
+    if(restore(d))say("تم استرجاع "+d.kids.length+" من الطلاب.");else say("⚠️ خطأ: ما قدرت أقرأ البيانات.",true);
+  });
+  box.addEventListener("input",()=>{armed=false;go.textContent=label});
+}
+
+/* شرح الاستخدام */
+function help(){
+  const list=add("ol");
+  ["اكتب اسم الطالب أو الطالبة واختر الصف.","أدخل درجة كل مادة من 100 للفصلين.","النسبة والمعدل يطلعون لحالهم.","اضغط «طالب جديد» لإضافة ولد أو بنت ثانية.","«وين أركز؟» يوضح لك أكثر مادة ترفع النسبة."].forEach(x=>add("li",x,null,list));
+  add("h2","شنو يعني وزن المادة؟");
+  add("p","الوزن هو قد إيش المادة تأثر في النسبة. مادة وزنها 60 تأثيرها ثلاثة أضعاف مادة وزنها 20.");
+  add("h2","شنو يعني GPA؟");
+  add("p","معدل نقاط من 4. كل درجة لها تقدير ونقاط، والجداول كاملة في تبويب «الجداول المرجعية».");
+  add("p","هذي أداة تقديرية غير رسمية، والنتيجة المعتمدة من المدرسة.","mut");
+}
+
+const TOOLS={focus:["وين أركز؟",focus],family:["لوحة العائلة",family],report:["تقرير الدرجات",report],backup:["حفظ ونقل الدرجات",backup],help:["شلون أستخدمها؟",help]};
+let opener=null;
+const close=()=>{$("panel").hidden=true;body().textContent="";if(opener)opener.focus()};
+$("tools").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const [title,fn]=TOOLS[b.dataset.tool];opener=b;
+  $("panelTitle").textContent=title;body().textContent="";fn();$("panel").hidden=false;$("panelClose").focus();
+});
+$("panelClose").addEventListener("click",close);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("panel").hidden)close()});
+})();
+</script>
+<script>
+"use strict";
+try{localStorage.setItem("kw-probe","1");localStorage.removeItem("kw-probe");lastSaved=JSON.stringify({...S,tab:0})}catch(e){noSave()}
+</script>
+</body>
+</html>
