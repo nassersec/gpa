@@ -6,6 +6,11 @@
 <meta name="description" content="حاسبة GPA للثانوية في الكويت: علمي وأدبي ومسارات. عمل وإعداد المهندس / ناصر الفضلي.">
 <meta property="og:title" content="حاسبة GPA للثانوية – الكويت">
 <meta property="og:description" content="حاسبة GPA للثانوية في الكويت: علمي وأدبي ومسارات. عمل وإعداد المهندس / ناصر الفضلي.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#081126">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="حاسبة GPA">
 <title>حاسبة GPA للثانوية – الكويت</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap">
 <style>
@@ -86,6 +91,19 @@ footer{text-align:center;margin-top:24px}
 #panelBody table{width:100%;border-collapse:collapse}#panelBody td,#panelBody th{border-bottom:1px solid var(--line);padding:6px;text-align:start}
 #panelBody textarea{width:100%;min-height:110px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;direction:ltr}
 .scroll{overflow-x:auto}
+.plan{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
+.plan li{background:var(--acs);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.plan b{color:var(--gold)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:6px 0 12px}
+.legend i,.bar i{display:inline-block;height:10px;border-radius:0 4px 4px 0;background:#3987e5}
+.legend i{width:14px;margin-inline-end:6px;border-radius:3px}
+.legend i.s2,.bar i.s2{background:#d95926}
+.cmp{margin-bottom:12px}
+.cmp h3{font-size:1rem;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+.cmp h3 span{color:var(--mut);font-weight:400;font-size:.9rem}
+.bar{display:flex;align-items:center;gap:6px;margin-top:2px}
+.bar i{border-radius:4px 0 0 4px;flex:none}
+.bar small{color:var(--mut)}
 @media print{
   body{background:#fff!important;color:#000!important;min-height:0}
   body>*:not(#panel){display:none!important}
@@ -132,6 +150,7 @@ footer{text-align:center;margin-top:24px}
 </div>
 <div class="row" id="tools" style="margin:12px 0">
   <button type="button" data-tool="focus">🎯 وين أركز؟</button>
+  <button type="button" data-tool="compare">📈 قارن الفصلين</button>
   <button type="button" data-tool="family">👨‍👩‍👧‍👦 لوحة العائلة</button>
   <button type="button" data-tool="report">🖨️ تقرير للطباعة</button>
   <button type="button" data-tool="backup">💾 حفظ ونقل الدرجات</button>
@@ -251,7 +270,6 @@ footer{text-align:center;margin-top:24px}
   </div>
 </section>
 <footer class="card">
-  <p class="privacy">🔒 أسماء الطلبة ودرجاتهم تنحفظ على جهازك فقط، ولا يتم جمع أو إرسال أي معلومات تخص الطلبة.</p>
   <p>إذا أفادتك الحاسبة لا تنسَ صاحبها من دعوة طيبة 🤲<br><span class="mut">عمل وإعداد</span><br><b style="color:var(--gold)">المهندس / ناصر الفضلي</b></p>
   <div class="links" style="justify-content:center"><a href="https://www.instagram.com/nassersec/" target="_blank" rel="noopener" class="iglink"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igG2" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#igG2)"/><rect x="4.6" y="4.6" width="14.8" height="14.8" rx="4.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.4" cy="7.6" r="1.15" fill="#fff"/></svg>انستقرام <span dir="ltr">@nassersec</span></a></div>
 </footer>
@@ -823,11 +841,60 @@ function gains(){
   }
   return {sem,list:list.sort((a,b)=>b.gain-a.gain)};
 }
+/* خطة رفع المعدل: أسرع المواد = أكبر زيادة مقابل كل درجة تحتاجها */
+function quickPlan(g){
+  const w=PLANS[S.plan][1],m=S.marks[S.plan]||{};
+  const tw=Object.keys(w).reduce((a,id)=>a+(mark(m[id]&&m[id][g.sem],id,S.mode)===null?0:w[id]),0);
+  const used=[0,1].filter(i=>Object.keys(w).some(id=>mark(m[id]&&m[id][i],id,S.mode)!==null)).length;
+  const steps=g.list.map(x=>{
+    const now=SCALE.indexOf(grade(x.v)),next=SCALE[now-1];
+    const need=Math.round((next[0]-x.v)*100)/100;
+    return {...x,to:next[0],need,points:(next[3]-SCALE[now][3])*x.w/tw/used};
+  }).sort((a,b)=>b.gain/b.need-a.gain/a.need).slice(0,3);
+  add("h2","🏆 أسرع طريق لرفع معدلك");
+  const ol=add("ol",null,"plan");
+  steps.forEach((x,i)=>{
+    const li=add("li",null,null,ol);
+    add("b",(i+1)+". "+NAMES[x.id],null,li);
+    add("div","من "+Math.round(x.v*100)/100+" إلى "+x.to+" (تحتاج "+x.need+" درجة)",null,li);
+    add("div","ترتفع نسبتك \u200E+"+x.gain.toFixed(2)+"%\u200F ومعدلك \u200E+"+x.points.toFixed(2),"mut",li);
+  });
+  const sum=k=>steps.reduce((a,x)=>a+x[k],0);
+  add("p","لو حققت "+(steps.length>1?"هذي كلها":"هذا الهدف")+": نسبتك ترتفع \u200E+"+sum("gain").toFixed(2)+"%\u200F ومعدلك \u200E+"+sum("points").toFixed(2));
+  add("h2","كل المواد");
+}
+
+/* مقارنة الفصلين */
+function compare(){
+  if(isTracks()){add("p","المقارنة للعاشر والحادي عشر والثاني عشر، لأن مقررات المسارات تختلف من فصل لفصل.");return}
+  const w=PLANS[S.plan][1],m=S.marks[S.plan]||{};
+  const rows=Object.keys(w).map(id=>({id,v:[0,1].map(i=>mark(m[id]&&m[id][i],id,S.mode))})).filter(r=>r.v.some(x=>x!==null));
+  if(!rows.length){add("p","أدخل درجات المواد أولاً.");return}
+  const both=rows.filter(r=>r.v.every(x=>x!==null)),n=x=>Math.round(x*100)/100;
+  if(both.length){
+    const up=both.filter(r=>r.v[1]>r.v[0]).length,down=both.filter(r=>r.v[1]<r.v[0]).length;
+    add("p","تحسنت: "+up+" · نزلت: "+down+" · ثابتة: "+(both.length-up-down));
+  }else add("p","أدخل درجات الفصلين عشان تطلع المقارنة.","mut");
+  const leg=add("div",null,"legend");
+  ["الفصل الأول","الفصل الثاني"].forEach((t,i)=>{const s=add("span",null,null,leg);add("i",null,i?"s2":"",s);s.append(t)});
+  rows.forEach(r=>{
+    const box=add("div",null,"cmp"),h=add("h3",NAMES[r.id],null,box);
+    if(r.v.every(x=>x!==null)){const d=n(r.v[1]-r.v[0]);add("span",d>0?"▲ تحسن "+d:d<0?"▼ نزل "+(-d):"= ثابت",null,h)}
+    r.v.forEach((x,i)=>{
+      if(x===null)return;
+      const line=add("div",null,"bar",box),b=add("i",null,i?"s2":"",line);
+      b.style.width=(x*.85)+"%";line.title=(i?"الفصل الثاني: ":"الفصل الأول: ")+n(x)+" من 100";
+      add("small",String(n(x)),null,line);
+    });
+  });
+}
+
 function focus(){
   if(isTracks()){add("p","هذي الأداة للعاشر والحادي عشر والثاني عشر. في المسارات ركّز على المقررات الأكثر وحدات والأقل درجة.");return}
   const g=gains();
   if(!g){add("p","أدخل درجات المواد أولاً، وبعدها أرتب لك المواد.");return}
   if(!g.list.length){add("p","ما شاء الله، كل المواد المدخلة في أعلى تقدير 👏");return}
+  quickPlan(g);
   add("p","بناءً على درجات الفصل "+(g.sem?"الثاني":"الأول")+". المادة الأولى هي الأكثر تأثيراً على نسبة السنة.","mut");
   table(["المادة","درجتك","الهدف","الوزن","ترتفع نسبتك"],g.list.map(x=>[NAMES[x.id],String(Math.round(x.v*100)/100),x.goal,String(x.w),"\u200E+"+x.gain.toFixed(2)+"%"]));
 }
@@ -910,7 +977,7 @@ function backup(){
 /* شرح الاستخدام */
 function help(){
   const list=add("ol");
-  ["اكتب اسم الطالب أو الطالبة واختر الصف.","أدخل درجة كل مادة من 100 للفصلين.","النسبة والمعدل يطلعون لحالهم.","اضغط «طالب جديد» لإضافة ولد أو بنت ثانية.","«وين أركز؟» يوضح لك أكثر مادة ترفع النسبة."].forEach(x=>add("li",x,null,list));
+  ["اكتب اسم الطالب أو الطالبة واختر الصف.","أدخل درجة كل مادة من 100 للفصلين.","النسبة والمعدل يطلعون لحالهم.","اضغط «طالب جديد» لإضافة ولد أو بنت ثانية.","«وين أركز؟» يعطيك خطة لرفع المعدل، و«قارن الفصلين» يوضح وين تحسنت.","للإضافة على الشاشة الرئيسية: بالآيفون زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وبالأندرويد قائمة المتصفح ثم «إضافة إلى الشاشة الرئيسية»."].forEach(x=>add("li",x,null,list));
   add("h2","شنو يعني وزن المادة؟");
   add("p","الوزن هو قد إيش المادة تأثر في النسبة. مادة وزنها 60 تأثيرها ثلاثة أضعاف مادة وزنها 20.");
   add("h2","شنو يعني GPA؟");
@@ -918,7 +985,7 @@ function help(){
   add("p","هذي أداة تقديرية غير رسمية، والنتيجة المعتمدة من المدرسة.","mut");
 }
 
-const TOOLS={focus:["وين أركز؟",focus],family:["لوحة العائلة",family],report:["تقرير الدرجات",report],backup:["حفظ ونقل الدرجات",backup],help:["شلون أستخدمها؟",help]};
+const TOOLS={focus:["وين أركز؟",focus],compare:["قارن الفصلين",compare],family:["لوحة العائلة",family],report:["تقرير الدرجات",report],backup:["حفظ ونقل الدرجات",backup],help:["شلون أستخدمها؟",help]};
 let opener=null;
 const close=()=>{$("panel").hidden=true;body().textContent="";if(opener)opener.focus()};
 $("tools").addEventListener("click",e=>{
@@ -933,6 +1000,9 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("panel").hidden)close()})
 <script>
 "use strict";
 try{localStorage.setItem("kw-probe","1");localStorage.removeItem("kw-probe");lastSaved=JSON.stringify({...S,tab:0})}catch(e){noSave()}
+</script>
+<script>
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 <script data-goatcounter="https://nassersec.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
