@@ -238,11 +238,10 @@ footer{text-align:center;margin-top:24px}
     <p>الغياب لكل مقرر على حدة (تنبيه أول، تنبيه ثان، إنذار، حرمان): دون عذر 8% 12% 16% 20%. بعذر 12% 18% 24% 30%. مرض طويل أو مزمن 16% 24% 32% 40%. الحرمان يدخل المقرر في المعدل بصفر.</p>
     <p class="mut">المصدر: العرض التعريفي لثانوية أميمة بنت ربيعة على انستقرام (24-9-2026). ليس نص اللائحة نفسه.</p>
   </div>
-  <div class="card scroll"><h2>سلم التقديرات (الحادي عشر والثاني عشر)</h2><table><thead><tr><th>الدرجة</th><th>التقدير</th><th>الوصف</th><th>النقاط</th><th>بعد المعادلة</th></tr></thead><tbody id="scale"></tbody></table></div>
+  <div class="card scroll"><h2>سلم التقديرات</h2><table><thead><tr><th>الدرجة</th><th>التقدير</th><th>الوصف</th><th>النقاط</th><th>بعد المعادلة</th></tr></thead><tbody id="scale"></tbody></table></div>
   <div class="card scroll"><h2>الأوزان النسبية للمواد</h2><table id="weights"></table></div>
   <div class="card">
     <h2>طريقة الحساب</h2>
-    <p>العاشر: نسبة مئوية من مجموع الدرجات بدون GPA، ويدخل منها 10% في المعدل التراكمي. الحادي عشر والثاني عشر: بنظام GPA.</p>
     <p>درجة الفصل من 100: أعمال 25 (مشاركة 6، واجبات 6، سلوك 6، مشروع 7) + اختبار قصير 15 + نهاية الفصل 60.<br>
     المواد العملية: اختبارات ومشاريع 60 + سلوك 20 + مشاركة 20.<br>
     درجة المادة بعد المعادلة = (النقاط + 1) × 20، وتُوزن بالوزن النسبي.<br>
@@ -309,14 +308,13 @@ function calc(plan){
   const sem=[0,1].map(i=>{
     let tw=0,tp=0,tg=0,tm=0,n=0;
     for(const id of ids){const v=mark(m[id]&&m[id][i],id,S.mode);if(v===null)continue;const g=grade(v);tw+=w[id];tp+=conv(g)*w[id];tg+=g[3]*w[id];tm+=v*w[id];n++}
-    const ten=plan==="g10";
-    return n?{pct:(ten?tm:tp)/tw,gpa:ten?null:tg/tw,n}:{pct:null,gpa:null,n:0};
+    return n?{pct:tp/tw,gpa:tg/tw,sheet:tm/tw,n}:{pct:null,gpa:null,sheet:null,n:0};
   });
   const have=sem.filter(s=>s.n);
   const avg=k=>have.length?have.reduce((a,s)=>a+s[k],0)/have.length:null;
-  const ab=absence(plan),raw=avg("pct");
+  const ab=absence(plan),raw=avg("pct"),sh=avg("sheet");
   const fails=ids.filter(id=>{const v=[0,1].map(i=>mark(m[id]&&m[id][i],id,S.mode)).filter(x=>x!==null);return v.length&&Math.round(v.reduce((a,b)=>a+b,0)/v.length)<50});
-  return {sem,gpa:plan==="g10"?null:avg("gpa"),raw,final:raw===null?null:Math.max(0,raw-ab.cut),ab,fails,full:sem.every(s=>s.n===ids.length),total:ids.length};
+  return {sem,gpa:avg("gpa"),raw,final:raw===null?null:Math.max(0,raw-ab.cut),ab,sheet:sh===null?null:Math.max(0,sh-ab.cut),fails,full:sem.every(s=>s.n===ids.length),total:ids.length};
 }
 
 let lastSaved=null,toastTimer=0;
@@ -369,7 +367,7 @@ function update(){
   const r=calc(S.plan),m=S.marks[S.plan]||{};
   for(const id in PLANS[S.plan][1]){
     const v=[0,1].map(i=>mark(m[id]&&m[id][i],id,S.mode));
-    v.forEach((x,i)=>{const t=$("tag-"+id+"-"+i);if(!t)return;const mk=S.mode==="parts"&&x!==null?fmt(x).replace(/\.00$/,""):"";t.textContent=x===null?"":S.plan==="g10"?mk:(mk?mk+" · ":"")+grade(x)[1]+" · "+grade(x)[3];t.classList.toggle("bad-t",x!==null&&Math.round(x)<50)});
+    v.forEach((x,i)=>{const t=$("tag-"+id+"-"+i);if(!t)return;const mk=S.mode==="parts"&&x!==null?fmt(x).replace(/\.00$/,""):"";t.textContent=x===null?"":(mk?mk+" · ":"")+grade(x)[1]+" · "+grade(x)[3];t.classList.toggle("bad-t",x!==null&&Math.round(x)<50)});
     const h=v.filter(x=>x!==null),c=$("avg-"+id);
     if(c){c.textContent=h.length?fmt(h.reduce((a,b)=>a+b,0)/h.length):"—";c.classList.toggle("bad-t",r.fails.includes(id))}
   }
@@ -377,8 +375,9 @@ function update(){
   totals();
   $("stats").replaceChildren(
     ...r.sem.map((x,i)=>stat("نسبة الفصل "+(i?"الثاني":"الأول"),pc(x.pct),x.n+" من "+r.total+" مادة")),
-    ...(ten?[]:[stat("معدل GPA",fmt(r.gpa),"من 4")]),
-    stat("نسبة السنة",pc(r.final),state),
+    stat("معدل GPA",fmt(r.gpa),"من 4"),
+    stat(ten?"نسبة السنة (GPA)":"نسبة السنة",pc(r.final),state),
+    ...(ten?[stat("نسبة المجموع",pc(r.sheet),"مثل الكشف القديم")]:[]),
     ...(ten?[stat("يحسب لك بالتراكمي (10%)",r.final===null?"—":fmt(r.final*.1),"من 10")]:[]));
   const n=$("notes");n.textContent="";
   if(r.fails.length)n.append(el("p","مواد دون النهاية الصغرى: "+r.fails.map(i=>NAMES[i]).join("، "),"bad-t"));
@@ -605,7 +604,7 @@ function start(saved){
   }
   $("copy").addEventListener("click",async()=>{
     const r=calc(S.plan);
-    const text=[kidLabel(kid(),S.cur)+" — "+PLANS[S.plan][0],"الفصل الأول: "+fmt(r.sem[0].pct),"الفصل الثاني: "+fmt(r.sem[1].pct),...(S.plan==="g10"?[]:["GPA: "+fmt(r.gpa)]),"نسبة السنة: "+fmt(r.final)+(r.full?"":" (مؤقتة)")].join("\n");
+    const text=[kidLabel(kid(),S.cur)+" — "+PLANS[S.plan][0],"الفصل الأول: "+fmt(r.sem[0].pct),"الفصل الثاني: "+fmt(r.sem[1].pct),"GPA: "+fmt(r.gpa),"نسبة السنة: "+fmt(r.final)+(r.full?"":" (مؤقتة)")].join("\n");
     try{await navigator.clipboard.writeText(text);$("copied").textContent="تم النسخ"}
     catch(e){const t=$("summary");t.hidden=false;t.value=text;t.select();$("copied").textContent="انسخ النص من المربع"}
   });
@@ -714,7 +713,7 @@ function celebrate(){
 let shown=0,anim=0,party=false;
 function current(){
   if(S.tab==="tracks")return {g:trSum(tr().sem.flat()).gpa,cap:"تراكمي المسارات",full:false};
-  const r=calc(S.plan);return S.plan==="g10"?{g:r.final,max:100,cap:"نسبة العاشر %",full:r.full}:{g:r.gpa,cap:"GPA من 4",full:r.full};
+  const r=calc(S.plan);return {g:r.gpa,cap:"GPA من 4",full:r.full};
 }
 function hero(){
   const c=current(),top=c.max||4,to=c.g||0,from=shown,t0=performance.now();
@@ -818,7 +817,6 @@ function gains(){
   const sem=used[used.length-1],tw=ids.reduce((a,id)=>a+(val(id,sem)===null?0:w[id]),0),list=[];
   for(const id of ids){
     const v=val(id,sem);if(v===null)continue;
-    if(S.plan==="g10"){if(v>=100)continue;const to=Math.min(100,v+5);list.push({id,v,goal:String(Math.round(to*100)/100),w:w[id],gain:(to-v)*w[id]/tw/used.length});continue}
     const k=SCALE.indexOf(grade(v));if(k<=0)continue;
     const next=SCALE[k-1];
     list.push({id,v,goal:next[0]+" (\u200E"+next[1]+"\u200E)",w:w[id],gain:(conv(next)-conv(SCALE[k]))*w[id]/tw/used.length});
@@ -829,7 +827,7 @@ function focus(){
   if(isTracks()){add("p","هذي الأداة للعاشر والحادي عشر والثاني عشر. في المسارات ركّز على المقررات الأكثر وحدات والأقل درجة.");return}
   const g=gains();
   if(!g){add("p","أدخل درجات المواد أولاً، وبعدها أرتب لك المواد.");return}
-  if(!g.list.length){add("p","ما شاء الله، كل المواد المدخلة في أعلى درجة 👏");return}
+  if(!g.list.length){add("p","ما شاء الله، كل المواد المدخلة في أعلى تقدير 👏");return}
   add("p","بناءً على درجات الفصل "+(g.sem?"الثاني":"الأول")+". المادة الأولى هي الأكثر تأثيراً على نسبة السنة.","mut");
   table(["المادة","درجتك","الهدف","الوزن","ترتفع نسبتك"],g.list.map(x=>[NAMES[x.id],String(Math.round(x.v*100)/100),x.goal,String(x.w),"\u200E+"+x.gain.toFixed(2)+"%"]));
 }
@@ -859,9 +857,9 @@ function report(){
     add("p","المعدل التراكمي: "+fmt(trSum(tr().sem.flat()).gpa)+" من 4");
   }else{
     const w=PLANS[S.plan][1],m=S.marks[S.plan]||{};
-    table(["المادة","الوزن","الفصل الأول","الفصل الثاني"],Object.keys(w).map(id=>[NAMES[id],String(w[id]),...[0,1].map(i=>{const v=mark(m[id]&&m[id][i],id,S.mode);return v===null?"—":Math.round(v*100)/100+(S.plan==="g10"?"":" (\u200E"+grade(v)[1]+"\u200E)")})]));
+    table(["المادة","الوزن","الفصل الأول","الفصل الثاني"],Object.keys(w).map(id=>[NAMES[id],String(w[id]),...[0,1].map(i=>{const v=mark(m[id]&&m[id][i],id,S.mode);return v===null?"—":Math.round(v*100)/100+" (\u200E"+grade(v)[1]+"\u200E)"})]));
     const r=calc(S.plan);
-    add("p","نسبة السنة: "+pct(r.final)+(r.full?"":" (مؤقتة)")+(S.plan==="g10"?"":" · GPA: "+fmt(r.gpa)+" من 4")+(r.ab.cut?" · خصم الغياب: "+r.ab.cut+"%":""));
+    add("p","نسبة السنة: "+pct(r.final)+(r.full?"":" (مؤقتة)")+" · GPA: "+fmt(r.gpa)+" من 4"+(r.ab.cut?" · خصم الغياب: "+r.ab.cut+"%":""));
   }
   add("p","عمل وإعداد المهندس / ناصر الفضلي · انستقرام @nassersec · حساب تقديري غير رسمي","mut");
   btn("طباعة أو حفظ PDF",()=>print());
@@ -916,7 +914,7 @@ function help(){
   add("h2","شنو يعني وزن المادة؟");
   add("p","الوزن هو قد إيش المادة تأثر في النسبة. مادة وزنها 60 تأثيرها ثلاثة أضعاف مادة وزنها 20.");
   add("h2","شنو يعني GPA؟");
-  add("p","معدل نقاط من 4 للحادي عشر والثاني عشر فقط. العاشر يحسب بالنسبة المئوية، ويدخل منها 10% في المعدل التراكمي.");
+  add("p","معدل نقاط من 4. كل درجة لها تقدير ونقاط، والجداول كاملة في تبويب «الجداول المرجعية».");
   add("p","هذي أداة تقديرية غير رسمية، والنتيجة المعتمدة من المدرسة.","mut");
 }
 
