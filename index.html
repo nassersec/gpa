@@ -107,6 +107,8 @@ footer{text-align:center;margin-top:24px}
 .adm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
 .adm label{display:grid;gap:4px;font-size:.9rem}
 .adm select,.adm input{width:100%}
+#examNext{width:100%;margin:0 0 8px;font-weight:700;color:var(--gold)}
+.adm input[type=date]{color-scheme:dark;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit}
 @media print{
   body{background:#fff!important;color:#000!important;min-height:0}
   body>*:not(#panel){display:none!important}
@@ -151,10 +153,13 @@ footer{text-align:center;margin-top:24px}
   <div class="mut">لكل طالب درجاته الخاصة.</div>
   <p class="privacy">🔒 أسماء الطلبة ودرجاتهم تنحفظ على جهازك فقط، ولا يتم جمع أو إرسال أي معلومات تخص الطلبة.</p>
 </div>
+<button type="button" id="examNext" hidden></button>
 <div class="row" id="tools" style="margin:12px 0">
   <button type="button" data-tool="focus">🎯 وين أركز؟</button>
   <button type="button" data-tool="compare">📈 قارن الفصلين</button>
   <button type="button" data-tool="admission">🎓 وين أقدر أدخل؟</button>
+  <button type="button" data-tool="exams">📅 اختباراتي ومذاكرتي</button>
+  <button type="button" data-tool="target">🎯 أبي معدل جذي</button>
   <button type="button" data-tool="family">👨‍👩‍👧‍👦 لوحة العائلة</button>
   <button type="button" data-tool="report">🖨️ تقرير للطباعة</button>
   <button type="button" data-tool="backup">💾 حفظ ونقل الدرجات</button>
@@ -386,6 +391,7 @@ function totals(){
   foot.append(tr);
 }
 function update(){
+  if(window.examBanner)window.examBanner();
   const r=calc(S.plan),m=S.marks[S.plan]||{};
   for(const id in PLANS[S.plan][1]){
     const v=[0,1].map(i=>mark(m[id]&&m[id][i],id,S.mode));
@@ -551,7 +557,7 @@ function trFill(){
 }
 
 /* ملفات الطلاب */
-const FIELDS=["plan","mode","marks","abs","cum","f","tr"];
+const FIELDS=["plan","mode","marks","abs","cum","f","tr","exams"];
 const CLASSES=[...Object.entries(PLANS).map(([k,p])=>[k,p[0]]),["tr","نظام المسارات"]];
 const kid=()=>S.kids[S.cur];
 const className=c=>(CLASSES.find(x=>x[0]===c)||CLASSES[0])[1];
@@ -907,7 +913,7 @@ function focus(){
 function withKid(i,fn){
   if(i===S.cur)return fn();
   const saved=FIELDS.map(f=>S[f]),d=JSON.parse(JSON.stringify(S.kids[i].data||{}));
-  FIELDS.forEach(f=>S[f]=d[f]!==undefined?d[f]:(f==="tr"?undefined:f==="plan"?"g10":f==="mode"?"total":{}));
+  FIELDS.forEach(f=>S[f]=d[f]!==undefined?d[f]:(f==="tr"||f==="exams"?undefined:f==="plan"?"g10":f==="mode"?"total":{}));
   try{return fn()}finally{FIELDS.forEach((f,j)=>S[f]=saved[j])}
 }
 function family(){
@@ -981,7 +987,7 @@ function backup(){
 /* شرح الاستخدام */
 function help(){
   const list=add("ol");
-  ["اكتب اسم الطالب أو الطالبة واختر الصف.","أدخل درجة كل مادة من 100 للفصلين.","النسبة والمعدل يطلعون لحالهم.","اضغط «طالب جديد» لإضافة ولد أو بنت ثانية.","«وين أركز؟» يعطيك خطة لرفع المعدل، و«قارن الفصلين» يوضح وين تحسنت.","«وين أقدر أدخل؟» يعرض تخصصات التطبيقي والجامعة المناسبة لنسبتك.","للإضافة على الشاشة الرئيسية: بالآيفون زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وبالأندرويد قائمة المتصفح ثم «إضافة إلى الشاشة الرئيسية»."].forEach(x=>add("li",x,null,list));
+  ["اكتب اسم الطالب أو الطالبة واختر الصف.","أدخل درجة كل مادة من 100 للفصلين.","النسبة والمعدل يطلعون لحالهم.","اضغط «طالب جديد» لإضافة ولد أو بنت ثانية.","«وين أركز؟» يعطيك خطة لرفع المعدل، و«قارن الفصلين» يوضح وين تحسنت.","«اختباراتي ومذاكرتي» فيه عداد الأيام وجدول مذاكرة، و«أبي معدل جذي» يقولك كم تحتاج بكل مادة.","«وين أقدر أدخل؟» يعرض تخصصات التطبيقي والجامعة المناسبة لنسبتك.","للإضافة على الشاشة الرئيسية: بالآيفون زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»، وبالأندرويد قائمة المتصفح ثم «إضافة إلى الشاشة الرئيسية»."].forEach(x=>add("li",x,null,list));
   add("h2","شنو يعني وزن المادة؟");
   add("p","الوزن هو قد إيش المادة تأثر في النسبة. مادة وزنها 60 تأثيرها ثلاثة أضعاف مادة وزنها 20.");
   add("h2","شنو يعني GPA؟");
@@ -1048,7 +1054,128 @@ function admission(){
   show();
 }
 
-const TOOLS={focus:["وين أركز؟",focus],compare:["قارن الفصلين",compare],admission:["وين أقدر أدخل؟",admission],family:["لوحة العائلة",family],report:["تقرير الدرجات",report],backup:["حفظ ونقل الدرجات",backup],help:["شلون أستخدمها؟",help]};
+/* الاختبارات: عداد وجدول مذاكرة */
+const dayGap=d=>{const [y,m,x]=d.split("-").map(Number),t=new Date();return Math.round((new Date(y,m-1,x)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)};
+const left=n=>n===0?"اليوم":n===1?"باقي يوم واحد":n===2?"باقي يومين":n<=10?"باقي "+n+" أيام":"باقي "+n+" يوم";
+function upcoming(){
+  if(isTracks())return [];
+  const w=PLANS[S.plan][1],e=S.exams||{};
+  return Object.keys(w).filter(id=>e[id]&&dayGap(e[id])>=0).map(id=>({id,days:dayGap(e[id]),w:w[id]})).sort((a,b)=>a.days-b.days);
+}
+window.examBanner=()=>{
+  const b=$("examNext"),u=upcoming();b.hidden=!u.length;
+  if(u.length)b.textContent="⏳ "+left(u[0].days)+(u[0].days?" على":"")+" اختبار "+NAMES[u[0].id];
+};
+function latest(id){
+  const m=(S.marks[S.plan]||{})[id];
+  for(const i of [1,0]){const v=mark(m&&m[i],id,S.mode);if(v!==null)return v}
+  return null;
+}
+let hours=3;
+function schedule(u,h){
+  const days=[],credit={},end=Math.min(30,u[u.length-1].days);
+  for(let d=0;d<end;d++){
+    const live=u.filter(x=>x.days>d),eve=live.filter(x=>x.days===d+1),got={};
+    if(!live.length)break;
+    const pool=eve.length?eve:live;
+    const pr=x=>{const v=latest(x.id);return x.w*(105-(v===null?75:v))*(1+3/(x.days-d))};
+    const total=pool.reduce((a,x)=>a+pr(x),0);
+    for(let s=0;s<h;s++){
+      let best=null;
+      pool.forEach(x=>credit[x.id]=(credit[x.id]||0)+pr(x)/total);
+      const free=pool.filter(x=>(got[x.id]||0)<2);
+      (free.length?free:pool).forEach(x=>{if(!best||credit[x.id]>credit[best.id])best=x});
+      got[best.id]=(got[best.id]||0)+1;credit[best.id]-=1;
+    }
+    days.push({d,got,exam:u.filter(x=>x.days===d).map(x=>x.id),eve:eve.length>0});
+  }
+  return days;
+}
+function exams(){
+  if(isTracks()){add("p","العداد والجدول للعاشر والحادي عشر والثاني عشر.");return}
+  add("p","اكتب تاريخ اختبار كل مادة. الجدول يعطي وقت أكثر للمادة الثقيلة والضعيفة، وليلة الاختبار له.","mut");
+  const form=add("div",null,"adm");
+  const e=S.exams||(S.exams={});
+  Object.keys(PLANS[S.plan][1]).forEach(id=>{
+    const l=add("label",NAMES[id],null,form),i=add("input",null,null,l);i.type="date";i.value=e[id]||"";
+    i.addEventListener("change",()=>{if(i.value)e[id]=i.value;else delete e[id];save();show()});
+  });
+  const hl=add("label","ساعات المذاكرة باليوم",null,form),sel=add("select",null,null,hl);
+  [1,2,3,4,5,6].forEach(n=>add("option",String(n),null,sel).value=n);sel.value=hours;
+  sel.addEventListener("change",()=>{hours=Number(sel.value);show()});
+  const out=add("div");
+  const hrs=n=>n===1?"ساعة":n===2?"ساعتين":n+" ساعات";
+  function show(){
+    out.textContent="";window.examBanner();
+    const u=upcoming();
+    if(!u.length){add("p","ما فيه اختبارات قادمة. اكتب تاريخ واحد على الأقل.",null,out);return}
+    add("h2","⏳ العداد",null,out);
+    const c=add("ul",null,"plan",out);
+    u.forEach(x=>{const li=add("li",null,null,c);add("b",NAMES[x.id],null,li);add("div",left(x.days),"mut",li)});
+    const days=schedule(u,hours);
+    if(!days.length)return;
+    add("h2","📅 جدول المذاكرة",null,out);
+    if(u.some(x=>latest(x.id)===null))add("p","المواد اللي ما أدخلت درجتها حسبتها كأنها 75.","mut",out);
+    const ul=add("ul",null,"plan",out),now=new Date();
+    days.forEach(day=>{
+      const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+day.d),li=add("li",null,null,ul);
+      add("b",(day.d===0?"اليوم – ":"")+date.toLocaleDateString("ar-u-nu-latn",{weekday:"long",day:"numeric",month:"long"}),null,li);
+      if(day.exam.length)add("div","📝 عندك اختبار: "+day.exam.map(id=>NAMES[id]).join("، "),null,li);
+      add("div",Object.entries(day.got).sort((a,b)=>b[1]-a[1]).map(([id,n])=>NAMES[id]+" ("+hrs(n)+")").join(" · ")+(day.eve?" — ليلة الاختبار":""),"mut",li);
+    });
+  }
+  show();
+}
+
+/* أبي معدل جذي */
+const want={type:"p",val:"",sem:1};
+function target(){
+  if(isTracks()){add("p","هذي الأداة للعاشر والحادي عشر والثاني عشر. للمسارات استخدم تبويب «المسارات».");return}
+  add("p","اكتب المعدل اللي تبيه بنهاية السنة، ويطلع لك كم تحتاج بكل مادة.","mut");
+  const form=add("div",null,"adm"),out=add("div");
+  const pick=(label,key,opts)=>{const l=add("label",label,null,form),s=add("select",null,null,l);opts.forEach(([v,t])=>add("option",t,null,s).value=v);s.value=want[key];s.addEventListener("change",()=>{want[key]=s.value;if(key==="type"){want.val="";body().textContent="";target()}else show()})};
+  pick("نوع المعدل","type",[["p","نسبة %"],["g","GPA من 4"]]);
+  const vl=add("label",want.type==="g"?"المعدل المطلوب (من 4)":"النسبة المطلوبة %",null,form);
+  vl.append(field(want.val,want.type==="g"?4:100,"المعدل المطلوب",v=>want.val=v));vl.lastChild.addEventListener("input",()=>show());
+  pick("أخطط لدرجات","sem",[[0,"الفصل الأول"],[1,"الفصل الثاني"]]);
+  function show(){
+    out.textContent="";
+    const x=num(want.val,want.type==="g"?4:100);
+    if(!ok(x)){add("p","اكتب المعدل المطلوب.",null,out);return}
+    const w=PLANS[S.plan][1],ids=Object.keys(w),m=S.marks[S.plan]||{},sem=Number(want.sem),other=1-sem;
+    const r=calc(S.plan),goal=(want.type==="g"?(x+1)*20:x),cut=r.ab.cut,full=r.sem[other].n===ids.length;
+    const need=full?2*(goal+cut)-r.sem[other].pct:goal+cut;
+    const otherName="الفصل "+(other?"الثاني":"الأول"),semName="الفصل "+(sem?"الثاني":"الأول");
+    add("p",full?"حسبتها على درجات "+otherName+" المدخلة ("+fmt(r.sem[other].pct)+"%).":"درجات "+otherName+" مو كاملة، فحسبت إنك تجيب نفس المستوى بالفصلين.","mut",out);
+    if(cut)add("p","وأضفت حسم الغياب "+cut+"%.","mut",out);
+    if(need>100+1e-9){
+      add("p","❌ ما تقدر توصلها هالسنة. أعلى شي ممكن: "+fmt((full?(100+r.sem[other].pct)/2:100)-cut)+"%.",null,out);return;
+    }
+    const pass=SCALE.filter(g=>g[3]>0).reverse();
+    const even=pass.find(g=>conv(g)>=need-1e-9);
+    add("p","✅ تحتاج نسبة "+fmt(Math.max(need,0))+"% في "+semName+". أسهل قاعدة: "+even[1]+" ("+even[0]+" فأعلى) بكل المواد.",null,out);
+    if(!full)return;
+    const prev=id=>mark(m[id]&&m[id][other],id,S.mode);
+    const level={};ids.forEach(id=>{const k=pass.indexOf(grade(prev(id)));level[id]=k<0?0:k});
+    const tw=ids.reduce((a,id)=>a+w[id],0),score=()=>ids.reduce((a,id)=>a+conv(pass[level[id]])*w[id],0)/tw;
+    if(score()>=need-1e-9){add("p","👏 مستواك في "+otherName+" يكفي وزيادة، حافظ عليه.",null,out);return}
+    while(score()<need-1e-9){
+      let best=null,rate=-1;
+      ids.forEach(id=>{const nx=pass[level[id]+1];if(!nx)return;const cost=Math.max(.5,nx[0]-Math.max(prev(id),pass[level[id]][0])),q=(conv(nx)-conv(pass[level[id]]))*w[id]/cost;if(q>rate){rate=q;best=id}});
+      if(!best)break;level[best]++;
+    }
+    add("h2","خطة على قد مستواك",null,out);
+    add("p","تبدأ من درجاتك، وترفع أسهل المواد بس.","mut",out);
+    const wrap=add("div",null,"scroll",out),tb=add("table",null,null,wrap),hd=add("tr",null,null,tb);
+    ["المادة",otherName,"تحتاج"].forEach(t=>add("th",t,null,hd));
+    ids.forEach(id=>{const g=pass[level[id]],p=prev(id),tr=add("tr",null,null,tb);
+      add("td",NAMES[id],null,tr);add("td",String(Math.round(p*100)/100),null,tr);
+      add("td",g[0]+" فأعلى (\u200E"+g[1]+"\u200E)"+(g[0]>p?" ⬆️":""),null,tr)});
+  }
+  show();
+}
+
+const TOOLS={focus:["وين أركز؟",focus],compare:["قارن الفصلين",compare],exams:["اختباراتي ومذاكرتي",exams],target:["أبي معدل جذي",target],admission:["وين أقدر أدخل؟",admission],family:["لوحة العائلة",family],report:["تقرير الدرجات",report],backup:["حفظ ونقل الدرجات",backup],help:["شلون أستخدمها؟",help]};
 let opener=null;
 const close=()=>{$("panel").hidden=true;body().textContent="";if(opener)opener.focus()};
 $("tools").addEventListener("click",e=>{
@@ -1057,6 +1184,8 @@ $("tools").addEventListener("click",e=>{
   $("panelTitle").textContent=title;body().textContent="";fn();$("panel").hidden=false;$("panelClose").focus();
 });
 $("panelClose").addEventListener("click",close);
+$("examNext").addEventListener("click",()=>$("tools").querySelector("[data-tool=exams]").click());
+window.examBanner();
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("panel").hidden)close()});
 })();
 </script>
