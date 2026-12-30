@@ -133,6 +133,7 @@ footer{text-align:center;margin-top:24px}
       <a href="https://www.instagram.com/nassersec/" target="_blank" rel="noopener" class="iglink"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="igG1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset=".8" stop-color="#962fbf"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect width="24" height="24" rx="6.5" fill="url(#igG1)"/><rect x="4.6" y="4.6" width="14.8" height="14.8" rx="4.5" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.6" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.4" cy="7.6" r="1.15" fill="#fff"/></svg>انستقرام <span dir="ltr">@nassersec</span></a>
       <button type="button" class="tool" id="sound"></button>
       <button type="button" class="tool" id="motion"></button>
+      <button type="button" class="tool" id="music"></button>
       <button type="button" class="tool" id="shot">بطاقة نتيجتي</button>
     </div>
   </div>
@@ -782,6 +783,38 @@ function labels(){$("sound").textContent=soundOn?"🔊 الصوت شغال":"�
 $("sound").addEventListener("click",()=>{soundOn=!soundOn;keep("kw-sound",soundOn);labels();play("tab")});
 $("motion").addEventListener("click",()=>{motionOn=!motionOn;keep("kw-motion",motionOn);labels();run();draw(0)});
 $("shot").addEventListener("click",()=>card());
+/* موسيقى هادئة مولّدة داخل المتصفح (طافية إلى أن يشغلها الزائر) */
+let musicOn=pref("kw-music",false),bus=null,timer=0,barNo=0;
+const CHORDS=[[130.81,329.63,392,493.88],[110,261.63,329.63,392],[87.31,261.63,329.63,440],[98,293.66,392,440]];
+function voice(f,at,len,vol,rise){
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;
+  o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+rise);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+  o.connect(g).connect(bus);o.start(t);o.stop(t+len);
+}
+/* بيانو هادي: نوتة عميقة وفوقها ثلاث نوتات متباعدة */
+function bar(){
+  const c=CHORDS[barNo++%CHORDS.length];
+  voice(c[0],0,6.8,.07,.05);
+  [1,2,3].forEach((n,i)=>[1,2,3].forEach(h=>voice(c[n]*h,i*1.6,4/h,.06/(h*h),.015)));
+}
+function musicStop(){
+  clearInterval(timer);timer=0;
+  if(!bus)return;
+  const old=bus;bus=null;old.gain.setTargetAtTime(0,ac.currentTime,.15);setTimeout(()=>old.disconnect(),900);
+}
+function musicStart(){
+  if(timer||!musicOn||document.hidden)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();
+    bus=ac.createGain();bus.gain.value=1;bus.connect(ac.destination);bar();timer=setInterval(bar,7000);
+  }catch(e){}
+}
+const musicLabel=()=>{$("music").textContent=musicOn?"🎵 الموسيقى شغالة":"🎵 شغّل موسيقى هادئة";$("music").setAttribute("aria-pressed",musicOn)};
+$("music").addEventListener("click",()=>{musicOn=!musicOn;keep("kw-music",musicOn);musicLabel();musicOn?musicStart():musicStop()});
+document.addEventListener("click",musicStart);
+document.addEventListener("visibilitychange",()=>document.hidden?musicStop():musicStart());
+musicLabel();
+
 $("cardName").addEventListener("input",()=>{const k=$("kidName");k.value=$("cardName").value;k.dispatchEvent(new Event("input",{bubbles:true}));card(true)});
 $("close").addEventListener("click",()=>$("overlay").hidden=true);
 addEventListener("keydown",e=>{if(e.key==="Escape")$("overlay").hidden=true});
