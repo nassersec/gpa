@@ -155,6 +155,11 @@ body:has(#panel:not([hidden])) main,body:has(#overlay:not([hidden])) main{visibi
 #panelBox{background:linear-gradient(160deg,rgba(28,30,92,.86),rgba(10,16,54,.84));border:1.5px solid rgba(157,139,255,.55)}
 #overlay{background:rgba(5,8,38,.35)}
 @media print{#panel{padding-bottom:0}}
+#pomoTime{font-size:4rem;font-weight:700;text-align:center;direction:ltr;color:var(--gold);font-variant-numeric:tabular-nums}
+#pomoState{text-align:center}
+#pomoPill{position:fixed;bottom:16px;right:16px;z-index:18;border-radius:999px;padding:12px 18px;font-weight:700;background:linear-gradient(135deg,#0d6b4f,#0a4a63);color:#fff;border:2px solid var(--gold);box-shadow:0 6px 20px rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
+#pomoPill[hidden]{display:none}
+@media print{#pomoPill{display:none!important}}
 html.still *,html.still *::before,html.still *::after{animation:none!important}
 html.still .hero h1{background-position:0 0}
 @media (max-width:600px){.card{backdrop-filter:none}}
@@ -163,6 +168,7 @@ html.still .hero h1{background-position:0 0}
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
+<button type="button" id="pomoPill" hidden aria-label="مؤقت المذاكرة"></button>
 <main>
 <header class="hero">
   <div>
@@ -200,10 +206,12 @@ html.still .hero h1{background-position:0 0}
   <button type="button" data-tool="admission">🎓 وين أقدر أدخل؟</button>
   <button type="button" data-tool="exams">📅 اختباراتي ومذاكرتي</button>
   <button type="button" data-tool="target">🎯 أبي معدل جذي</button>
+  <button type="button" data-tool="timer">⏱️ مؤقت المذاكرة</button>
   <button type="button" data-tool="family">👨‍👩‍👧‍👦 لوحة العائلة</button>
   <button type="button" data-tool="report">🖨️ تقرير للطباعة</button>
   <button type="button" data-tool="backup">💾 حفظ ونقل الدرجات</button>
   <button type="button" data-tool="help">❓ شلون أستخدمها؟</button>
+  <button type="button" id="shareBtn">📤 شارك الموقع</button>
 </div>
 <p id="noSave" class="card bad-t" role="alert" hidden>⚠️ متصفحك ما يقدر يحفظ البيانات (ممكن تكون في التصفح الخاص). درجاتك راح تروح إذا سكرت الصفحة، فانسخ الرمز من «حفظ ونقل الدرجات».</p>
 <div id="saved" role="status" hidden>✓ تم الحفظ</div>
@@ -597,7 +605,7 @@ function trFill(){
 }
 
 /* ملفات الطلاب */
-const FIELDS=["plan","mode","marks","abs","cum","f","tr","exams"];
+const FIELDS=["plan","mode","marks","abs","cum","f","tr","exams","study"];
 const CLASSES=[...Object.entries(PLANS).map(([k,p])=>[k,p[0]]),["tr","نظام المسارات"]];
 const kid=()=>S.kids[S.cur];
 const className=c=>(CLASSES.find(x=>x[0]===c)||CLASSES[0])[1];
@@ -701,6 +709,7 @@ function play(n){
   if(!soundOn)return;
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();SFX[n].forEach(a=>tone(...a))}catch(e){}
 }
+window.beep=()=>play("win");
 
 /* الخلفية المتحركة: ليل الكويت ومعالمها */
 const cv=$("sky"),cx=cv.getContext("2d"),SYM=["π","Σ","√x","A+","x²","∫","Δ","H₂O","4.00","أ ب","🎓","📚","✏️","⚛","%"];
@@ -1313,6 +1322,8 @@ function exams(){
     u.forEach(x=>{const li=add("li",null,null,c);add("b",NAMES[x.id],null,li);add("div",left(x.days),"mut",li)});
     const days=schedule(u,hours);
     if(!days.length)return;
+    btn("🔔 أضف المواعيد لتقويم النقال",toCalendar,out);
+    add("p","ينزل ملف، افتحه ووافق على الإضافة. ينبهك الساعة 6 المغرب قبل كل اختبار. وإذا غيرت موعد، امسح القديم من التقويم.","mut",out);
     add("h2","📅 جدول المذاكرة",null,out);
     if(u.some(x=>latest(x.id)===null))add("p","المواد اللي ما أدخلت درجتها حسبتها كأنها 75.","mut",out);
     const ul=add("ul",null,"plan",out),now=new Date();
@@ -1324,6 +1335,74 @@ function exams(){
     });
   }
   show();
+}
+
+/* مؤقت المذاكرة: 25 دقيقة مذاكرة و5 راحة */
+const STUDY=25,REST=5;
+let pomo=null,pomoPick="",pomoTick=0;
+const isoDay=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const mins=n=>n<60?n+" دقيقة":Math.floor(n/60)+" س "+(n%60?n%60+" د":"");
+const clock=()=>{const s=pomo?Math.max(0,Math.ceil((pomo.end-Date.now())/1000)):STUDY*60;return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+function credit(p,n){
+  if(n<1||!S.kids.includes(p.kid))return;
+  const rec=p.kid===kid()?(S.study||(S.study={})):((p.kid.data=p.kid.data||{}).study||(p.kid.data.study={}));
+  const day=isoDay(new Date()),d=rec[day]||(rec[day]={});d[p.sub]=(d[p.sub]||0)+n;save();
+}
+function pomoView(){
+  const pill=$("pomoPill");pill.hidden=!pomo;
+  if(pomo)pill.textContent=(pomo.rest?"☕ ":"⏱️ ")+clock();
+  const t=$("pomoTime");
+  if(t){t.textContent=clock();$("pomoState").textContent=!pomo?"جاهز":pomo.rest?"☕ وقت الراحة":"📚 تذاكر: "+pomo.sub}
+}
+function pomoStop(){
+  if(pomo&&!pomo.rest)credit(pomo,Math.min(STUDY,Math.floor((STUDY*60000-(pomo.end-Date.now()))/60000)));
+  pomo=null;clearInterval(pomoTick);pomoView();
+}
+function pomoStep(){
+  if(pomo&&Date.now()>=pomo.end){
+    if(window.beep)window.beep();if(navigator.vibrate)navigator.vibrate([200,100,200]);
+    if(pomo.rest){pomo=null;clearInterval(pomoTick)}
+    else{credit(pomo,STUDY);pomo={...pomo,rest:true,end:Date.now()+REST*60000}}
+    if(!$("panel").hidden&&$("pomoTime")){body().textContent="";timer()}
+  }
+  pomoView();
+}
+function timer(){
+  add("p","ذاكر "+STUDY+" دقيقة وارتاح "+REST+". خل الصفحة مفتوحة، ويرن لك لما يخلص الوقت.","mut");
+  const subs=isTracks()?["مذاكرة"]:Object.keys(PLANS[S.plan][1]).map(id=>NAMES[id]);
+  const next=upcoming()[0];
+  if(!subs.includes(pomoPick))pomoPick=next?NAMES[next.id]:subs[0];
+  const l=add("label","المادة",null,add("div",null,"adm")),sel=add("select",null,null,l);
+  subs.forEach(n=>add("option",n,null,sel).value=n);sel.value=pomoPick;sel.disabled=!!pomo;
+  sel.addEventListener("change",()=>pomoPick=sel.value);
+  add("div",clock(),null).id="pomoTime";
+  add("p","","mut").id="pomoState";
+  const row=add("div",null,"row");
+  if(!pomo)btn("▶️ ابدأ",()=>{pomo={sub:pomoPick,kid:kid(),rest:false,end:Date.now()+STUDY*60000};clearInterval(pomoTick);pomoTick=setInterval(pomoStep,500);body().textContent="";timer()},row);
+  else btn(pomo.rest?"⏭️ خلصت الراحة":"⏹️ وقّف واحسب وقتي",()=>{pomoStop();body().textContent="";timer()},row);
+  const week={};
+  for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()-i);Object.entries((S.study||{})[isoDay(d)]||{}).forEach(([k,n])=>week[k]=(week[k]||0)+n)}
+  const list=Object.entries(week).sort((a,b)=>b[1]-a[1]);
+  add("h2","📊 مذاكرتك آخر 7 أيام");
+  if(!list.length)add("p","للحين ما في وقت محسوب.");
+  else{add("p","المجموع: "+mins(list.reduce((a,x)=>a+x[1],0)));table(["المادة","الوقت"],list.map(([k,n])=>[k,mins(n)]))}
+  pomoView();
+}
+
+/* تذكير الاختبارات: ملف تقويم فيه تنبيه الساعة 6 المغرب قبل كل اختبار */
+function toCalendar(){
+  const u=upcoming();if(!u.length)return;
+  const ymd=d=>isoDay(d).replace(/-/g,""),stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,"");
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//kw-gpa//AR","CALSCALE:GREGORIAN"];
+  u.forEach(x=>{
+    const [y,m,d]=S.exams[x.id].split("-").map(Number),name="اختبار "+NAMES[x.id];
+    L.push("BEGIN:VEVENT","UID:"+x.id+"-"+S.cur+"-"+ymd(new Date(y,m-1,d))+"@kw-gpa","DTSTAMP:"+stamp,
+      "DTSTART;VALUE=DATE:"+ymd(new Date(y,m-1,d)),"DTEND;VALUE=DATE:"+ymd(new Date(y,m-1,d+1)),"SUMMARY:📝 "+name,
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:باجر "+name,"TRIGGER:-PT6H","END:VALARM","END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")+"\r\n"],{type:"text/calendar;charset=utf-8"}));
+  a.download="exams.ics";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
 
 /* أبي معدل جذي */
@@ -1374,15 +1453,17 @@ function target(){
   show();
 }
 
-const TOOLS={focus:["وين أركز؟",focus],compare:["قارن الفصلين",compare],exams:["اختباراتي ومذاكرتي",exams],target:["أبي معدل جذي",target],admission:["وين أقدر أدخل؟",admission],family:["لوحة العائلة",family],report:["تقرير الدرجات",report],backup:["حفظ ونقل الدرجات",backup],help:["شلون أستخدمها؟",help]};
+const TOOLS={timer:["مؤقت المذاكرة",timer],focus:["وين أركز؟",focus],compare:["قارن الفصلين",compare],exams:["اختباراتي ومذاكرتي",exams],target:["أبي معدل جذي",target],admission:["وين أقدر أدخل؟",admission],family:["لوحة العائلة",family],report:["تقرير الدرجات",report],backup:["حفظ ونقل الدرجات",backup],help:["شلون أستخدمها؟",help]};
 let opener=null;
 const close=()=>{$("panel").hidden=true;body().textContent="";if(opener)opener.focus()};
 $("tools").addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;
+  const b=e.target.closest("button");if(!b||!b.dataset.tool)return;
   const [title,fn]=TOOLS[b.dataset.tool];opener=b;
   $("panelTitle").textContent=title;body().textContent="";fn();$("panel").hidden=false;$("panelClose").focus();
 });
 $("panelClose").addEventListener("click",close);
+$("pomoPill").addEventListener("click",()=>$("tools").querySelector("[data-tool=timer]").click());
+$("shareBtn").addEventListener("click",()=>window.open("https://wa.me/?text="+encodeURIComponent("📚 حاسبة GPA للمرحلة الثانوية – الكويت\nتحسب معدلك وترتب مذاكرتك، ودرجاتك تنحفظ على جهازك بس:\nhttps://nassersec.github.io/gpa/"),"_blank","noopener"));
 $("examNext").addEventListener("click",()=>$("tools").querySelector("[data-tool=exams]").click());
 window.examBanner();
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("panel").hidden)close()});
